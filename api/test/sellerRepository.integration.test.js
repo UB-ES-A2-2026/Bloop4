@@ -64,6 +64,32 @@ describe('sellerRepository (PostgreSQL)', { skip }, () => {
     assert.equal(await repo.deleteImage(p.id, images[0].id), images[0].path);
   });
 
+  it('un producte publicat no es pot quedar sense fotos; un esborrany, sí', async () => {
+    const draft = await create({ name: 'Esborrany amb una foto' });
+    const one = await repo.addImage(draft.id, { path: `/uploads/products/${draft.id}/a.jpg`, altText: 'x' }, 10);
+    assert.equal(await repo.deleteImage(draft.id, one.id), one.path);
+
+    const p = await create({ name: 'Publicat amb dues fotos' });
+    const first = await repo.addImage(p.id, { path: `/uploads/products/${p.id}/1.jpg`, altText: 'x' }, 10);
+    const second = await repo.addImage(p.id, { path: `/uploads/products/${p.id}/2.jpg`, altText: 'x' }, 10);
+    await repo.publishProduct(p.id);
+    assert.equal(await repo.deleteImage(p.id, first.id), first.path);
+    await assert.rejects(repo.deleteImage(p.id, second.id), (err) => err.status === 409 && err.details.reason === 'LAST_PHOTO');
+    assert.equal((await repo.getProduct(p.id)).images.length, 1);
+    // Una foto que no és del producte continua sent «no trobada», encara que sigui l'última.
+    assert.equal(await repo.deleteImage(p.id, 'e0000000-0000-4000-8000-000000000099'), null);
+  });
+
+  it('dues peticions alhora no poden esborrar les dues últimes fotos d\'un producte publicat', async () => {
+    const p = await create({ name: 'Publicat i esborrat alhora' });
+    const a = await repo.addImage(p.id, { path: `/uploads/products/${p.id}/a.jpg`, altText: 'x' }, 10);
+    const b = await repo.addImage(p.id, { path: `/uploads/products/${p.id}/b.jpg`, altText: 'x' }, 10);
+    await repo.publishProduct(p.id);
+    const results = await Promise.allSettled([repo.deleteImage(p.id, a.id), repo.deleteImage(p.id, b.id)]);
+    assert.deepEqual(results.map((r) => r.status).sort(), ['fulfilled', 'rejected']);
+    assert.equal((await repo.getProduct(p.id)).images.length, 1);
+  });
+
   it('el propietari d\'un producte i la verificació del venedor', async () => {
     assert.equal(await repo.getProductSellerId('d0000000-0000-4000-8000-000000000001'), SONIDO);
     assert.equal(await repo.getProductSellerId('d0000000-0000-4000-8000-000000000099'), null);
