@@ -16,6 +16,8 @@ import { bookingsRouter } from './routes/bookings.js';
 // ── US-12 ──
 import { checkoutRouter } from './routes/checkout.js';
 import { notifySellers } from './bookings/sellerNotice.js';
+// ── US-17 ──
+import { sellerHoursRouter } from './routes/sellerHours.js';
 // ── US-08 ──
 import { paymentsRouter, paymentsWebhook } from './routes/payments.js';
 // ── US-14 ──
@@ -182,6 +184,10 @@ function mountSprint2(app, ctx) {
     hooks.on('beforeBookingRead', (customerId) => checkoutRepository.releaseExpiredHolds(customerId));
     hooks.on('bookingConfirmed', notifySellers({ mailer, logger }));
     app.use('/api', checkoutRouter({ checkoutRepository, bookingRepository, cartRepository, deliveryRepository, ownBooking }));
+  }
+  // ── US-17 ──
+  if (ctx.sellerHoursRepository) {
+    app.use('/api/seller', sellerHoursRouter({ sellerHoursRepository: ctx.sellerHoursRepository }));
   }
   // ── US-08 ──
   if (ctx.paymentService && ctx.ownBooking) {
