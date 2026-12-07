@@ -26,6 +26,8 @@ import { riderScheduleRouter } from './routes/riderSchedule.js';
 import { bookingTrackingRouter, riderTrackingRouter } from './routes/tracking.js';
 import { notificationsRouter } from './routes/notifications.js';
 import { createServiceNotifier } from './tracking/notifier.js';
+// ── US-21 ──
+import { riderContactRouter } from './routes/riderContact.js';
 // ── US-11 ──
 import { proofsRouter, riderProofsRouter, sellerServicesRouter } from './routes/proofs.js';
 import { adminIncidentsRouter } from './routes/proofs.js';
@@ -212,6 +214,10 @@ function mountSprint2(app, ctx) {
     }
     if (riderRepository) app.use('/api/rider', riderTrackingRouter({ trackingRepository, riderRepository, hooks }));
     if (ownBooking) app.use('/api', bookingTrackingRouter({ trackingRepository, ownBooking }));
+  }
+  // ── US-21 ──
+  if (ctx.riderContactRepository && ctx.riderRepository) {
+    app.use('/api/rider', riderContactRouter({ riderContactRepository: ctx.riderContactRepository }));
   }
   // ── US-11 ──
   if (ctx.proofRepository) {
