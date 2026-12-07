@@ -4,6 +4,8 @@ import { requireActive, requireRole } from '../auth/middleware.js';
 import { isCalendarDate } from '../dates.js';
 
 const POSTAL_CODE = /^[0-9]{5}$/;
+// US-21: telèfon de contacte (+ opcional i de 9 a 15 xifres, sense espais ni guions).
+const PHONE = /^\+?[0-9]{9,15}$/;
 const ISO_WITH_ZONE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?(Z|[+-]\d{2}:\d{2})$/;
 const madridDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' });
 export const MIN_NOTICE_MS = 24 * 60 * 60 * 1000;
@@ -27,6 +29,16 @@ export async function checkCoverage(deliveryRepository, eventId, postalCode) {
 
 /** Una franja es pot triar si hi ha capacitat i comença com a mínim 24 h després d'ara. */
 export const slotAvailable = (slot, now) => slot.hasCapacity && new Date(slot.startsAt).getTime() - now.getTime() >= MIN_NOTICE_MS;
+
+/** US-21: telèfon de contacte opcional del lliurament, sense espais, guions ni parèntesis. null si no n'hi ha. */
+export function parseContactPhone(raw) {
+  if (raw === undefined || raw === null || (typeof raw === 'string' && !raw.trim())) return null;
+  const phone = typeof raw === 'string' ? raw.replace(/[\s().-]/g, '') : '';
+  if (!PHONE.test(phone)) {
+    throw validationError('El teléfono de contacto debe tener entre 9 y 15 cifras (puede empezar por +)', { field: 'contactPhone' });
+  }
+  return phone;
+}
 
 function text(body, field, { max, optional = false, label }) {
   const value = typeof body?.[field] === 'string' ? body[field].trim() : '';
@@ -67,6 +79,7 @@ export function deliveryRouter({ cartRepository, deliveryRepository }, { now = (
       postalCode: parsePostalCode(body?.postalCode),
       city: text(body, 'city', { max: 80, label: 'ciudad' }),
       accessInstructions: text(body, 'accessInstructions', { max: 500, optional: true, label: 'instrucciones de acceso' }),
+      contactPhone: parseContactPhone(body?.contactPhone),
     };
     const draft = await cartRepository.findDraft(req.user.id);
     if (!draft || (await cartRepository.getCart(draft.id)).sellers.length === 0) {
