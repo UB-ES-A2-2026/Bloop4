@@ -2,6 +2,7 @@
  * Productes del venedor (US-10): esborranys, publicació, unitats i fotos. Les rutes ja han
  * comprovat que el producte és del venedor; aquí només hi ha SQL.
  */
+import { conflictError } from '../errors.js';
 
 // Camps editables: nom al JSON → columna.
 const COLUMNS = {
@@ -197,12 +198,26 @@ export function createSellerRepository(pool) {
     },
 
     /** @returns la ruta de la foto esborrada, o null si no era d'aquest producte. */
+    /**
+     * Esborra una foto del producte. Un producte publicat no es pot quedar sense cap foto: si és
+     * l'última, 409 LAST_PHOTO. El producte es bloqueja mentre es comprova, perquè dues peticions
+     * alhora no puguin esborrar-ne les dues últimes. @returns el camí de la foto o null si no existeix
+     */
     async deleteImage(productId, imageId) {
-      const { rows } = await pool.query(
-        'DELETE FROM product_images WHERE id = $1 AND product_id = $2 RETURNING path',
-        [imageId, productId],
-      );
-      return rows[0]?.path ?? null;
+      return inTransaction(pool, async (client) => {
+        const { rows } = await client.query(
+          `SELECT p.status, (SELECT count(*)::int FROM product_images i WHERE i.product_id = p.id) AS images,
+                  EXISTS (SELECT 1 FROM product_images i WHERE i.id = $2 AND i.product_id = p.id) AS found
+           FROM products p WHERE p.id = $1 FOR UPDATE`,
+          [productId, imageId],
+        );
+        if (!rows[0]?.found) return null;
+        if (rows[0].status === 'published' && rows[0].images <= 1) {
+          throw conflictError('Un producto publicado necesita al menos una foto: añade otra antes de borrar esta', { reason: 'LAST_PHOTO' });
+        }
+        const deleted = await client.query('DELETE FROM product_images WHERE id = $1 AND product_id = $2 RETURNING path', [imageId, productId]);
+        return deleted.rows[0].path;
+      });
     },
   };
 }
