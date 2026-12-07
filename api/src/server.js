@@ -32,6 +32,8 @@ import { createTrackingRepository } from './repositories/trackingRepository.js';
 import { createProofStore } from './uploads/proofs.js';
 import { createProofRepository } from './repositories/proofRepository.js';
 import { createIncidentRepository } from './repositories/incidentRepository.js';
+// ── US-22 ──
+import { createServiceAssignmentRepository } from './repositories/serviceAssignmentRepository.js';
 // ── US-16 ──
 import { createLocationRepository } from './repositories/locationRepository.js';
 // ── US-04 ──
@@ -85,6 +87,8 @@ deps.proofRepository = createProofRepository(pool);
 // Fotos de les proves de lliurament: privades, fora de UPLOAD_DIR.
 deps.proofStore = createProofStore(path.resolve(process.env.PROOF_DIR ?? 'proofs'));
 deps.incidentRepository = createIncidentRepository(pool);
+// ── US-22 ──
+deps.serviceAssignmentRepository = createServiceAssignmentRepository(pool);
 // ── US-16 ──
 deps.locationRepository = createLocationRepository(pool);
 // ── US-04 ──
