@@ -30,6 +30,8 @@ export default function SellerHome() {
         <h1 id="seller-title" className="catalog__title">{user.seller?.legalName ?? user.fullName}</h1>
         <div className="service__actions">
           <Link className="btn-outline" to="/vendedor/servicios">Entregas y recogidas</Link>
+          {/* ── US-18 ── */}
+          <Link className="btn-outline" to="/vendedor/vacaciones">Marcar vacaciones</Link>
           <Link className="btn-primary" to="/vendedor/productos/nuevo">Nuevo producto</Link>
         </div>
       </div>

@@ -1,0 +1,63 @@
+/* US-18 · Vacances i festius del venedor: calendari del mes amb els dies tancats en vermell. */
+.closed__nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0 8px;
+}
+
+.closed__month {
+  min-width: 180px;
+  margin: 0;
+  font: 600 18px/1.2 var(--font-display);
+  text-align: center;
+  text-transform: capitalize;
+}
+
+.closed__grid {
+  max-width: 420px;
+}
+
+.closed__week,
+.closed__days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+
+.closed__weekday {
+  color: var(--muted);
+  font: 600 12px/2 var(--font-body);
+  text-align: center;
+}
+
+.closed__day {
+  width: 100%;
+  aspect-ratio: 1;
+  cursor: pointer;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  font: 500 14px/1 var(--font-body);
+}
+
+.closed__day:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.closed__day--closed {
+  border-color: #b42318;
+  background: #d92d20;
+  color: #fff;
+}
+
+.closed__actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+.btn-primary.closed__accept {
+  background: #1d4ed8;
+}

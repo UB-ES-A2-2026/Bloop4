@@ -17,6 +17,8 @@ import RiderServicePage from './pages/RiderServicePage';
 // Sprint 2: cada història importa les seves pàgines dins de la seva zona (vegeu CONTRIBUTING.md).
 // ── US-08 ──
 import MockPaymentPage from './pages/MockPaymentPage';
+// ── US-18 ──
+import ClosedDaysPage from './pages/ClosedDaysPage';
 // ── US-14 ──
 import AvailableServicesPage from './pages/AvailableServicesPage';
 // ── US-15 ──
@@ -119,6 +121,15 @@ export default function App() {
             element={
               <RequireRole roles={['customer']}>
                 <MockPaymentPage />
+              </RequireRole>
+            }
+          />
+          {/* ── US-18 ── */}
+          <Route
+            path="/vendedor/vacaciones"
+            element={
+              <RequireRole roles={['seller']}>
+                <ClosedDaysPage />
               </RequireRole>
             }
           />
