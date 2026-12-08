@@ -577,6 +577,15 @@ button {
   background: var(--surface);
 }
 
+/* Foto real a la targeta del catàleg: mateixa mida que la il·lustració. */
+.card__media.product-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+  background: var(--surface);
+}
+
 .gallery__thumbs {
   display: flex;
   gap: 10px;

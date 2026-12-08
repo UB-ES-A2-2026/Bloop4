@@ -180,6 +180,12 @@ export default function SellerProductForm() {
         <span className={`badge badge--${productStatus}`}>{productStatus === 'published' ? 'Publicado' : 'Borrador'}</span>
       </h1>
 
+      {/* Un producte publicat ha de tenir com a mínim una foto: l'API no deixa desar-lo sense. */}
+      {productStatus === 'published' && images.length === 0 && (
+        <p className="booking__notice booking__notice--expired" role="note">
+          Este producto está publicado pero no tiene ninguna foto. Añade al menos una en «Fotos» para poder guardar los cambios.
+        </p>
+      )}
       <form className="form seller-form" onSubmit={saveDraft} noValidate>
         <Field label="Nombre">
           <input className="form__input" name="name" value={form.name} onChange={change} maxLength={120} />
