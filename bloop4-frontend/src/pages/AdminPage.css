@@ -1,0 +1,104 @@
+/* Sprint 3 · Panell del responsable d'operacions (comú a US-22, US-23 i US-24). */
+.admin__header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.admin__tabs {
+  display: flex;
+  gap: 8px;
+}
+
+.admin__flash {
+  margin: 16px 0;
+}
+
+.admin__section {
+  margin-top: 32px;
+}
+
+.admin__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.admin__table th,
+.admin__table td {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.admin__table th {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.admin__id {
+  font-family: var(--font-mono);
+}
+
+.admin__badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font: 600 12px/1.4 var(--font-body);
+}
+
+.admin__badge--warning {
+  background: #fdead7;
+  color: #b93815;
+}
+
+.admin__badge--ok {
+  background: #d1fadf;
+  color: #05603a;
+}
+
+.admin__badge--danger {
+  background: #fee4e2;
+  color: #b42318;
+}
+
+.admin__badge--muted {
+  background: var(--ring);
+  color: var(--muted);
+}
+
+.admin__row--warning td {
+  background: #fff6ed;
+}
+
+.admin__row--selected td {
+  background: #d1fadf;
+}
+
+.btn-primary.admin__go {
+  background: #067647;
+}
+
+.btn-primary.admin__accept {
+  background: #1d4ed8;
+}
+
+.admin__actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+.admin__actions--start {
+  justify-content: flex-start;
+}
+
+.admin__assign {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
