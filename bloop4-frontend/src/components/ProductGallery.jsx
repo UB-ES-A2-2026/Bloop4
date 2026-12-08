@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import ProductVisual from './ProductVisual';
+import ProductImage from './ProductImage';
 
 /**
  * Galeria de la fitxa. Si el producte no té imatges o la que es mostra no carrega,
@@ -14,21 +14,18 @@ export default function ProductGallery({ product }) {
   if (!current) {
     return (
       <div className="gallery">
-        <ProductVisual product={product} className="card__media gallery__main" />
+        <ProductImage product={product} image={null} className="card__media gallery__main" />
       </div>
     );
   }
 
   return (
     <div className="gallery">
-      <img
+      <ProductImage
+        product={product}
+        image={current}
         className="gallery__main gallery__image"
-        src={current.path}
-        alt={current.altText}
-        width="800"
-        height="640"
-        loading="lazy"
-        onError={() => setFailed((set) => new Set(set).add(current.path))}
+        onError={(image) => setFailed((set) => new Set(set).add(image.path))}
       />
       {images.length > 1 && (
         <div className="gallery__thumbs">

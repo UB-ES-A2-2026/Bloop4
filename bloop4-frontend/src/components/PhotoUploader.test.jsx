@@ -56,6 +56,16 @@ describe('PhotoUploader', () => {
     expect(uploadImage).toHaveBeenCalledTimes(2);
   });
 
+  it('si l\'API no deixa esborrar l\'última foto d\'un producte publicat, ho diu i la foto es queda', async () => {
+    deleteImage.mockRejectedValue(
+      new ApiRequestError('Un producto publicado necesita al menos una foto: añade otra antes de borrar esta', { status: 409, details: { reason: 'LAST_PHOTO' } }),
+    );
+    render(<Harness initial={[{ id: 'i1', path: '/uploads/products/p1/a.jpg', altText: 'Barra' }]} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Eliminar a.jpg' }));
+    expect((await screen.findByRole('alert')).textContent).toBe('Un producto publicado necesita al menos una foto: añade otra antes de borrar esta');
+    expect(screen.getByRole('img', { name: 'Barra' })).toBeTruthy();
+  });
+
   it('eliminar una foto la treu de la llista', async () => {
     deleteImage.mockResolvedValue(null);
     render(<Harness initial={[{ id: 'i1', path: '/uploads/products/p1/a.jpg', altText: 'Barra' }]} />);
