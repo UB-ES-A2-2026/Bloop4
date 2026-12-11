@@ -1,0 +1,22 @@
+/* US-23 · Panell d'incidències: descripció de cada incidència i l'avís verd centrat a baix. */
+.incidents__description {
+  display: block;
+  max-width: 320px;
+  color: var(--muted);
+  font-size: 13px;
+  white-space: pre-line;
+}
+
+.incidents__callout {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  z-index: 10;
+  padding: 14px 22px;
+  border-radius: 14px;
+  background: #067647;
+  color: #fff;
+  font: 600 14px/1.3 var(--font-body);
+  box-shadow: 0 8px 24px rgba(23, 20, 26, 0.18);
+  transform: translateX(-50%);
+}
