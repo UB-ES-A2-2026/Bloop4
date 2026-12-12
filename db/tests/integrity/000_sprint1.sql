@@ -2,10 +2,12 @@
 -- (El runner hi posa _helpers.sql al davant.)
 
 -- Seeds ---------------------------------------------------------------------
+-- Es compten pels ids fixos dels seeds (a… venedors, c… categories, d… productes): així la prova no
+-- depèn de les dades que altres proves creen mentre s'executen sobre la mateixa BD.
 SELECT pg_temp.assert('els seeds tenen 2 venedors, 14 categories i 15 productes',
-  (SELECT count(*) FROM sellers) = 2
-  AND (SELECT count(*) FROM categories) = 14
-  AND (SELECT count(*) FROM products) = 15);
+  (SELECT count(*) FROM sellers WHERE id::text LIKE 'a0000000-%') = 2
+  AND (SELECT count(*) FROM categories WHERE id::text LIKE 'c0000000-%') = 14
+  AND (SELECT count(*) FROM products WHERE id::text LIKE 'd0000000-%') = 15);
 
 SELECT pg_temp.assert('l''arbre de categories només té dos nivells',
   NOT EXISTS (
@@ -24,9 +26,16 @@ SELECT pg_temp.assert('search_normalize treu accents i majúscules',
   search_normalize('MICRÓFONO Inalámbrico') = 'microfono inalambrico');
 
 -- Fitxa de producte (003) ---------------------------------------------------
-SELECT pg_temp.assert('tots els productes d''exemple tenen descripció i hi ha 5 imatges',
+SELECT pg_temp.assert('tots els productes d''exemple tenen descripció i 16 fotos (la jaima en té 2)',
   (SELECT count(*) FROM products WHERE description IS NOT NULL) = 15
-  AND (SELECT count(*) FROM product_images) = 5);
+  AND (SELECT count(*) FROM product_images WHERE product_id::text LIKE 'd0000000-%') = 16);
+
+-- Només es miren els productes dels seeds (ids d0000000-…): així aquesta prova no depèn de les dades
+-- que creen altres proves mentre s'executen sobre la mateixa BD.
+SELECT pg_temp.assert('tots els productes d''exemple publicats tenen com a mínim una foto',
+  NOT EXISTS (SELECT 1 FROM products p
+              WHERE p.id::text LIKE 'd0000000-%' AND p.status = 'published'
+                AND NOT EXISTS (SELECT 1 FROM product_images i WHERE i.product_id = p.id)));
 
 SELECT pg_temp.expect_error('no s''admeten fiances negatives', '23514',
   $$UPDATE products SET deposit_amount = -1 WHERE id = 'd0000000-0000-4000-8000-000000000001'$$);

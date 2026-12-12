@@ -49,7 +49,10 @@ const LIST_PRODUCTS = `
   SELECT p.id, p.name, p.daily_price, p.currency,
          c.id  AS category_id, c.name  AS category_name, c.slug  AS category_slug,
          pc.id AS parent_id,   pc.name AS parent_name,   pc.slug AS parent_slug,
-         s.id  AS seller_id,   s.legal_name AS seller_legal_name, s.city AS seller_city
+         s.id  AS seller_id,   s.legal_name AS seller_legal_name, s.city AS seller_city,
+         -- Foto de la targeta: la primera de la fitxa (menor sort_order), com a la cistella; null si no en té.
+         (SELECT json_build_object('path', i.path, 'altText', i.alt_text) FROM product_images i
+          WHERE i.product_id = p.id ORDER BY i.sort_order LIMIT 1) AS image
   ${PRODUCTS_FROM}
   JOIN sellers s ON s.id = p.seller_id
   ${PRODUCTS_WHERE}
@@ -152,7 +155,7 @@ export function createCatalogRepository(pool) {
         const page = await client.query(LIST_PRODUCTS, [categoryIds, q, limit, offset]);
         const count = await client.query(COUNT_PRODUCTS, [categoryIds, q]);
         await client.query('COMMIT');
-        return { items: page.rows.map(toProduct), totalItems: count.rows[0].total };
+        return { items: page.rows.map((row) => ({ ...toProduct(row), image: row.image })), totalItems: count.rows[0].total };
       } catch (err) {
         await client.query('ROLLBACK').catch(() => {});
         throw err;
