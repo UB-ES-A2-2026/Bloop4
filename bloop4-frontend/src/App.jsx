@@ -19,6 +19,9 @@ import RiderServicePage from './pages/RiderServicePage';
 import MockPaymentPage from './pages/MockPaymentPage';
 // ── US-14 ──
 import AvailableServicesPage from './pages/AvailableServicesPage';
+// ── US-19 ──
+import SellerBookingPage from './pages/SellerBookingPage';
+import SellerBookingRejectPage from './pages/SellerBookingRejectPage';
 // ── US-15 ──
 import MyServicesPage from './pages/MyServicesPage';
 // ── US-11 ──
@@ -128,6 +131,23 @@ export default function App() {
             element={
               <RequireRole roles={['rider']}>
                 <AvailableServicesPage />
+              </RequireRole>
+            }
+          />
+          {/* ── US-19 ── */}
+          <Route
+            path="/vendedor/reservas/:id"
+            element={
+              <RequireRole roles={['seller']}>
+                <SellerBookingPage />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="/vendedor/reservas/:id/cancelar"
+            element={
+              <RequireRole roles={['seller']}>
+                <SellerBookingRejectPage />
               </RequireRole>
             }
           />

@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import StatusPanel from '../components/StatusPanel';
+// ── US-19 ──
+import SellerBookings from '../components/SellerBookings';
 import { fetchMyProducts } from '../api/sellerApi';
 import { useAuth } from '../auth/AuthContext';
 import { formatPrice } from '../lib/format';
@@ -67,6 +69,8 @@ export default function SellerHome() {
           </tbody>
         </table>
       )}
+      {/* ── US-19 ── */}
+      <SellerBookings />
     </section>
   );
 }
