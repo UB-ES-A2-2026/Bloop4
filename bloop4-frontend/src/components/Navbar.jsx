@@ -62,6 +62,14 @@ export default function Navbar() {
               </li>
             )}
             {/* ── fi de les zones ── */}
+            {/* Sprint 3 · panell d'administració comú (idèntic a US-22, US-23 i US-24) */}
+            {user?.roles.includes('admin') && (
+              <li>
+                <NavLink className="nav__link" to="/admin">
+                  Administración
+                </NavLink>
+              </li>
+            )}
             {user?.roles.includes('seller') && (
               <li>
                 <NavLink className="nav__link" to="/vendedor">
