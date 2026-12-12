@@ -34,6 +34,8 @@ import { createProofRepository } from './repositories/proofRepository.js';
 import { createIncidentRepository } from './repositories/incidentRepository.js';
 // ── US-16 ──
 import { createLocationRepository } from './repositories/locationRepository.js';
+// ── US-23 ──
+import { createIncidentPanelRepository } from './repositories/incidentPanelRepository.js';
 // ── US-04 ──
 import { createReviewRepository } from './repositories/reviewRepository.js';
 // ── fi de les zones ──
@@ -87,6 +89,8 @@ deps.proofStore = createProofStore(path.resolve(process.env.PROOF_DIR ?? 'proofs
 deps.incidentRepository = createIncidentRepository(pool);
 // ── US-16 ──
 deps.locationRepository = createLocationRepository(pool);
+// ── US-23 ──
+deps.incidentPanelRepository = createIncidentPanelRepository(pool);
 // ── US-04 ──
 deps.reviewRepository = createReviewRepository(pool);
 // ── fi de les zones ──
