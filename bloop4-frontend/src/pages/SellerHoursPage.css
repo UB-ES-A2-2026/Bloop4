@@ -1,0 +1,54 @@
+/* US-17 · Horari d'atenció del venedor: calendari setmanal amb franges d'una hora. */
+.hours__scroll {
+  overflow-x: auto;
+  margin: 16px 0;
+}
+
+.hours__grid {
+  border-collapse: separate;
+  border-spacing: 4px;
+  min-width: 520px;
+  font: 500 13px/1.2 var(--font-body);
+}
+
+.hours__grid th {
+  padding: 4px 8px;
+  color: var(--muted);
+  font-weight: 600;
+  text-align: center;
+}
+
+.hours__grid th[scope='row'] {
+  font-family: var(--font-mono);
+  text-align: right;
+}
+
+.hours__slot {
+  display: block;
+  width: 100%;
+  min-width: 48px;
+  height: 28px;
+  cursor: pointer;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.hours__slot:hover {
+  border-color: var(--ink);
+}
+
+.hours__slot--blocked {
+  border-color: #b42318;
+  background: #d92d20;
+}
+
+.hours__actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+.btn-primary.hours__accept {
+  background: #1d4ed8;
+}
