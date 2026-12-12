@@ -22,6 +22,8 @@ import { createBookingService } from './bookings/service.js';
 import { createPaymentGateway } from './payments/gateway.js';
 import { createPaymentService } from './payments/service.js';
 import { createPaymentRepository } from './repositories/paymentRepository.js';
+// ── US-18 ──
+import { createClosedDaysRepository } from './repositories/closedDaysRepository.js';
 // ── US-14 ──
 import { createAcceptanceRepository } from './repositories/acceptanceRepository.js';
 // ── US-15 ──
@@ -74,6 +76,9 @@ startupNotes.push(`pagos: ${deps.paymentGateway.name}`);
 // de fiança que s'havien deixat programades per a 7 dies abans del lliurament.
 periodicTasks.push(() => deps.paymentService.closeStalePayments());
 periodicTasks.push(() => deps.paymentService.processDueDeposits());
+// ── US-18 ──
+// Festius i vacances del venedor: la disponibilitat dels productes els té en compte.
+deps.closedDaysRepository = createClosedDaysRepository(pool);
 // ── US-14 ──
 deps.acceptanceRepository = createAcceptanceRepository(pool);
 // ── US-15 ──
