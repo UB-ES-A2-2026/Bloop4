@@ -13,7 +13,11 @@ import SellerProductForm from './pages/SellerProductForm';
 import VerifyEmailPage from './pages/VerifyEmailPage';
 import BookingPage from './pages/BookingPage';
 import BookingsPage from './pages/BookingsPage';
+// ── US-22 ──
+import AssignServicePage from './pages/AssignServicePage';
 import RiderServicePage from './pages/RiderServicePage';
+// Sprint 3 · panell d'administració comú (idèntic a US-22, US-23 i US-24)
+import AdminPage from './pages/AdminPage';
 // Sprint 2: cada història importa les seves pàgines dins de la seva zona (vegeu CONTRIBUTING.md).
 // ── US-08 ──
 import MockPaymentPage from './pages/MockPaymentPage';
@@ -52,6 +56,15 @@ export default function App() {
             }
           />
           <Route path="/productos/:id" element={<ProductDetail />} />
+          {/* ── US-22 ── */}
+          <Route
+            path="/admin/servicios/:id/asignar"
+            element={
+              <RequireRole roles={['admin']}>
+                <AssignServicePage />
+              </RequireRole>
+            }
+          />
           <Route path="/iniciar-sesion" element={<LoginPage />} />
           <Route path="/registro" element={<RegisterPage />} />
           <Route path="/verificar" element={<VerifyEmailPage />} />
@@ -109,6 +122,15 @@ export default function App() {
             element={
               <RequireRole roles={['rider']}>
                 <RiderServicePage />
+              </RequireRole>
+            }
+          />
+          {/* Sprint 3 · panell d'administració comú (idèntic a US-22, US-23 i US-24) */}
+          <Route
+            path="/admin"
+            element={
+              <RequireRole roles={['admin']}>
+                <AdminPage />
               </RequireRole>
             }
           />
