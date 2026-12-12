@@ -26,6 +26,8 @@ import { createPaymentRepository } from './repositories/paymentRepository.js';
 import { createAcceptanceRepository } from './repositories/acceptanceRepository.js';
 // ── US-15 ──
 import { createRiderScheduleRepository } from './repositories/riderScheduleRepository.js';
+// ── US-20 ──
+import { createSellerProfileRepository } from './repositories/sellerProfileRepository.js';
 // ── US-09 ──
 import { createTrackingRepository } from './repositories/trackingRepository.js';
 // ── US-11 ──
@@ -78,6 +80,8 @@ periodicTasks.push(() => deps.paymentService.processDueDeposits());
 deps.acceptanceRepository = createAcceptanceRepository(pool);
 // ── US-15 ──
 deps.riderScheduleRepository = createRiderScheduleRepository(pool);
+// ── US-20 ──
+deps.sellerProfileRepository = createSellerProfileRepository(pool);
 // ── US-09 ──
 deps.trackingRepository = createTrackingRepository(pool);
 // ── US-11 ──
