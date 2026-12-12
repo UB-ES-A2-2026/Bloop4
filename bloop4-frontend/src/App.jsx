@@ -21,6 +21,8 @@ import MockPaymentPage from './pages/MockPaymentPage';
 import AvailableServicesPage from './pages/AvailableServicesPage';
 // ── US-15 ──
 import MyServicesPage from './pages/MyServicesPage';
+// ── US-20 ──
+import SellerProfilePage from './pages/SellerProfilePage';
 // ── US-11 ──
 import ProofPage from './pages/ProofPage';
 import SellerServicesPage from './pages/SellerServicesPage';
@@ -140,6 +142,8 @@ export default function App() {
               </RequireRole>
             }
           />
+          {/* ── US-20 ── */}
+          <Route path="/empresas/:id" element={<SellerProfilePage />} />
           {/* ── US-11 ── */}
           <Route
             path="/vendedor/servicios"
