@@ -28,6 +28,8 @@ import { createAcceptanceRepository } from './repositories/acceptanceRepository.
 import { createRiderScheduleRepository } from './repositories/riderScheduleRepository.js';
 // ── US-09 ──
 import { createTrackingRepository } from './repositories/trackingRepository.js';
+// ── US-21 ──
+import { createRiderContactRepository } from './repositories/riderContactRepository.js';
 // ── US-11 ──
 import { createProofStore } from './uploads/proofs.js';
 import { createProofRepository } from './repositories/proofRepository.js';
@@ -80,6 +82,8 @@ deps.acceptanceRepository = createAcceptanceRepository(pool);
 deps.riderScheduleRepository = createRiderScheduleRepository(pool);
 // ── US-09 ──
 deps.trackingRepository = createTrackingRepository(pool);
+// ── US-21 ──
+deps.riderContactRepository = createRiderContactRepository(pool);
 // ── US-11 ──
 deps.proofRepository = createProofRepository(pool);
 // Fotos de les proves de lliurament: privades, fora de UPLOAD_DIR.

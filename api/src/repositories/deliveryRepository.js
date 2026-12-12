@@ -59,7 +59,7 @@ const LOADS = `
   ORDER BY s.legal_name, s.id`;
 
 const DELIVERY = `
-  SELECT a.street, a.postal_code, a.city, a.access_instructions,
+  SELECT a.street, a.postal_code, a.city, a.access_instructions, a.contact_phone,
          (SELECT lower(d.time_window) FROM deliveries d WHERE d.event_id = e.id AND d.delivery_type = 'delivery' LIMIT 1) AS delivery_starts_at,
          (SELECT upper(d.time_window) FROM deliveries d WHERE d.event_id = e.id AND d.delivery_type = 'delivery' LIMIT 1) AS delivery_ends_at,
          (SELECT lower(d.time_window) FROM deliveries d WHERE d.event_id = e.id AND d.delivery_type = 'pickup' LIMIT 1) AS pickup_starts_at,
@@ -132,9 +132,9 @@ export function createDeliveryRepository(pool) {
     async saveDelivery(eventId, userId, { address, deliveryWindow, pickupWindow }) {
       await inTransaction(pool, async (client) => {
         const { rows } = await client.query(
-          `INSERT INTO addresses (user_id, street, postal_code, city, access_instructions)
-           VALUES ($1, $2, $3, $4, $5) RETURNING id`,
-          [userId, address.street, address.postalCode, address.city, address.accessInstructions],
+          `INSERT INTO addresses (user_id, street, postal_code, city, access_instructions, contact_phone)
+           VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
+          [userId, address.street, address.postalCode, address.city, address.accessInstructions, address.contactPhone ?? null],
         );
         await client.query('UPDATE events SET address_id = $2, updated_at = now() WHERE id = $1', [eventId, rows[0].id]);
         await client.query('DELETE FROM deliveries WHERE event_id = $1', [eventId]);
@@ -169,6 +169,8 @@ export function createDeliveryRepository(pool) {
           postalCode: delivery.postal_code,
           city: delivery.city,
           accessInstructions: delivery.access_instructions,
+          // US-21: telèfon perquè el rider pugui contactar el client.
+          contactPhone: delivery.contact_phone,
         },
         deliveryWindow: { startsAt: delivery.delivery_starts_at, endsAt: delivery.delivery_ends_at },
         pickupWindow: { startsAt: delivery.pickup_starts_at, endsAt: delivery.pickup_ends_at },
