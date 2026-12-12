@@ -20,6 +20,8 @@ import { notifySellers } from './bookings/sellerNotice.js';
 import { sellerHoursRouter } from './routes/sellerHours.js';
 // ── US-08 ──
 import { paymentsRouter, paymentsWebhook } from './routes/payments.js';
+// ── US-18 ──
+import { sellerClosedDaysRouter } from './routes/sellerClosedDays.js';
 // ── US-14 ──
 import { adminRidersRouter, riderAcceptanceRouter } from './routes/riderAcceptance.js';
 // ── US-15 ──
@@ -195,6 +197,10 @@ function mountSprint2(app, ctx) {
     // Quan la reserva queda tancada sense incidències (US-11), s'allibera la fiança.
     hooks.on('bookingSettled', (eventId) => paymentService.releaseDeposit(eventId));
     app.use('/api', paymentsRouter({ paymentService, gateway: paymentGateway, ownBooking }));
+  }
+  // ── US-18 ──
+  if (ctx.closedDaysRepository) {
+    app.use('/api/seller', sellerClosedDaysRouter({ closedDaysRepository: ctx.closedDaysRepository }));
   }
   // ── US-14 ──
   if (ctx.acceptanceRepository) {
