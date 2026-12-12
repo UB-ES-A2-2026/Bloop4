@@ -14,7 +14,7 @@ const repo = {
   },
   async listProducts(params) {
     calls.push(params);
-    return { items: [{ id: 'p1' }], totalItems: 30 };
+    return { items: [{ id: 'p1', image: { path: '/images/products/p1.svg', altText: 'P1' } }], totalItems: 30 };
   },
   async getProduct(id) {
     calls.push({ getProduct: id });
@@ -65,6 +65,11 @@ describe('GET /api/products', () => {
     assert.equal(status, 200);
     assert.deepEqual(calls[0], { categoryIds: null, q: null, limit: 24, offset: 0 });
     assert.deepEqual(body.pagination, { page: 1, pageSize: 24, totalItems: 30, totalPages: 2 });
+  });
+
+  it('cada producte porta la foto de la seva targeta (image) tal com la dona el repositori', async () => {
+    const { body } = await get('/api/products');
+    assert.deepEqual(body.data[0].image, { path: '/images/products/p1.svg', altText: 'P1' });
   });
 
   it('accepta categoryId separat per comes o repetit, sense duplicats', async () => {
