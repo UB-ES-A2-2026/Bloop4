@@ -36,6 +36,8 @@ import { bookingLocationsRouter } from './routes/locations.js';
 // ── US-04 ──
 import { reviewsRouter } from './routes/reviews.js';
 import { adminReviewsRouter } from './routes/reviews.js';
+// ── US-24 ──
+import { adminRiderOnboardingRouter } from './routes/adminRiderOnboarding.js';
 // ── fi de les zones ──
 
 export const DEFAULT_CONFIG = {
@@ -243,6 +245,10 @@ function mountSprint2(app, ctx) {
     const { reviewRepository, catalogRepository } = ctx;
     app.use('/api', reviewsRouter({ reviewRepository, catalogRepository }));
     app.use('/api/admin', adminReviewsRouter({ reviewRepository }));
+  }
+  // ── US-24 ──
+  if (ctx.riderOnboardingRepository) {
+    app.use('/api/admin', adminRiderOnboardingRouter({ riderOnboardingRepository: ctx.riderOnboardingRepository }));
   }
   // ── fi de les zones ──
   // Detall d'un servei del rider (fonaments), després de les rutes de les històries: així
