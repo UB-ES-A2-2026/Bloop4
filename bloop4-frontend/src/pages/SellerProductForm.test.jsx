@@ -69,10 +69,37 @@ describe('SellerProductForm', () => {
   });
 
   it('un cop publicat ho indica', async () => {
-    updateProduct.mockResolvedValue(PRODUCT);
-    publishProduct.mockResolvedValue({ ...PRODUCT, status: 'published' });
+    // Per publicar cal una foto: el producte simulat en té una, com a la realitat.
+    const withPhoto = { ...PRODUCT, images: [{ id: 'i1', path: '/uploads/products/p1/a.jpg', altText: 'Barra LED' }] };
+    fetchMyProduct.mockResolvedValue(withPhoto);
+    updateProduct.mockResolvedValue(withPhoto);
+    publishProduct.mockResolvedValue({ ...withPhoto, status: 'published' });
     renderAt('/vendedor/productos/p1');
     fireEvent.click(await screen.findByRole('button', { name: 'Publicar' }));
     expect(await screen.findByText('Producto publicado: ya aparece en el catálogo.')).toBeTruthy();
+    expect(screen.queryByRole('note')).toBeNull();
+  });
+
+  it('un producte publicat sense foto explica que cal afegir-ne una per desar els canvis', async () => {
+    fetchMyProduct.mockResolvedValue({ ...PRODUCT, status: 'published', images: [] });
+    renderAt('/vendedor/productos/p1');
+    const note = await screen.findByRole('note');
+    expect(note.textContent).toBe('Este producto está publicado pero no tiene ninguna foto. Añade al menos una en «Fotos» para poder guardar los cambios.');
+  });
+
+  it('si l\'API no el deixa desar sense foto, mostra el missatge', async () => {
+    fetchMyProduct.mockResolvedValue({ ...PRODUCT, status: 'published', images: [] });
+    updateProduct.mockRejectedValue(
+      new ApiRequestError('Añade al menos una foto para guardar los cambios de un producto publicado', { status: 409, details: { reason: 'PHOTO_REQUIRED' } }),
+    );
+    renderAt('/vendedor/productos/p1');
+    fireEvent.click(await screen.findByRole('button', { name: 'Guardar borrador' }));
+    expect((await screen.findByRole('alert')).textContent).toBe('Añade al menos una foto para guardar los cambios de un producto publicado');
+  });
+
+  it('un esborrany sense foto no mostra l\'avís', async () => {
+    renderAt('/vendedor/productos/p1');
+    await screen.findByRole('button', { name: 'Publicar' });
+    expect(screen.queryByRole('note')).toBeNull();
   });
 });
