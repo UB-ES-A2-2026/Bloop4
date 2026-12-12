@@ -14,6 +14,8 @@ export default function DeliveryForm({ cart, onSaved }) {
     postalCode: saved?.address.postalCode ?? '',
     city: saved?.address.city ?? 'Valencia',
     accessInstructions: saved?.address.accessInstructions ?? '',
+    // US-21: el rider el pot trucar o enviar-li un missatge si hi ha una incidència.
+    contactPhone: saved?.address.contactPhone ?? '',
   });
   const [deliveryDate, setDeliveryDate] = useState(madridDay(cart.startsAt));
   const [pickupDate, setPickupDate] = useState(madridDay(cart.endsAt));
@@ -29,6 +31,9 @@ export default function DeliveryForm({ cart, onSaved }) {
     event.preventDefault();
     if (!form.street.trim() || !/^[0-9]{5}$/.test(postalCode) || !form.city.trim()) {
       return setError('Escribe la dirección, un código postal de 5 dígitos y la ciudad.');
+    }
+    if (form.contactPhone.trim() && !/^\+?[0-9]{9,15}$/.test(form.contactPhone.replace(/[\s().-]/g, ''))) {
+      return setError('Escribe un teléfono de contacto de 9 a 15 cifras (puede empezar por +).');
     }
     if (!deliveryStartsAt || !pickupStartsAt) return setError('Elige una franja de entrega y una de recogida.');
     setSending(true);
@@ -63,6 +68,21 @@ export default function DeliveryForm({ cart, onSaved }) {
           <input className="form__input" name="city" autoComplete="address-level2" value={form.city} onChange={change} />
         </label>
       </div>
+      <label className="form__field">
+        <span className="form__label">Teléfono de contacto (opcional)</span>
+        <input
+          className="form__input"
+          name="contactPhone"
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
+          maxLength={20}
+          placeholder="+34 600 000 000"
+          value={form.contactPhone}
+          onChange={change}
+        />
+        <span className="form__hint">El repartidor lo usará solo si hay alguna incidencia en la entrega o la recogida.</span>
+      </label>
       <label className="form__field">
         <span className="form__label">Instrucciones de acceso (opcional)</span>
         <textarea
