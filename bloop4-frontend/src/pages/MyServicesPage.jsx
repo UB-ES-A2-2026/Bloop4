@@ -5,8 +5,12 @@ import ServiceSummary from '../components/ServiceSummary';
 import StatusPanel from '../components/StatusPanel';
 import { fetchMyServices } from '../api/riderApi';
 import { todayIso } from '../lib/services';
+import './ContactCustomerPage.css';
 
-/** Pàgina /repartidor: els serveis del rider del dia triat (per defecte, avui), per ordre d'hora. */
+/**
+ * Pàgina /repartidor: els serveis del rider del dia triat (per defecte, avui), per ordre d'hora. El
+ * servei en curs té el botó «Contactar» per trucar o escriure al client (US-21).
+ */
 export default function MyServicesPage() {
   const [params, setParams] = useSearchParams();
   const date = params.get('dia') ?? todayIso();
@@ -53,6 +57,12 @@ export default function MyServicesPage() {
                 <Link className="link-button" to={`/repartidor/servicios/${service.id}`}>
                   Ver detalle
                 </Link>
+                {/* US-21: del servei que està fent ara, pot contactar el client. */}
+                {service.status === 'in_transit' && (
+                  <Link className="btn-primary rider-contact__button" to={`/repartidor/servicios/${service.id}/contactar`}>
+                    Contactar
+                  </Link>
+                )}
               </ServiceSummary>
             </li>
           ))}

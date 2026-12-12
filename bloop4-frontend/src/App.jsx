@@ -24,6 +24,8 @@ import MyServicesPage from './pages/MyServicesPage';
 // ── US-11 ──
 import ProofPage from './pages/ProofPage';
 import SellerServicesPage from './pages/SellerServicesPage';
+// ── US-21 ──
+import ContactCustomerPage from './pages/ContactCustomerPage';
 // ── fi de les zones ──
 
 function NotFoundPage() {
@@ -154,6 +156,15 @@ export default function App() {
             element={
               <RequireRole roles={['customer', 'seller', 'rider', 'admin']}>
                 <ProofPage />
+              </RequireRole>
+            }
+          />
+          {/* ── US-21 ── */}
+          <Route
+            path="/repartidor/servicios/:id/contactar"
+            element={
+              <RequireRole roles={['rider']}>
+                <ContactCustomerPage />
               </RequireRole>
             }
           />

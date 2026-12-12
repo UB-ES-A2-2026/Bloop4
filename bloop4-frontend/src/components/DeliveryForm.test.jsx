@@ -57,7 +57,7 @@ describe('DeliveryForm', () => {
 
     await vi.waitFor(() => expect(onSaved).toHaveBeenCalled());
     expect(saveDelivery).toHaveBeenCalledWith({
-      street: 'Calle Ficticia 2', postalCode: '46001', city: 'Valencia', accessInstructions: '',
+      street: 'Calle Ficticia 2', postalCode: '46001', city: 'Valencia', accessInstructions: '', contactPhone: '',
       deliveryStartsAt: slot('2030-07-03', 18).startsAt, pickupStartsAt: slot('2030-07-05', 12).startsAt,
     });
   });
@@ -77,5 +77,33 @@ describe('DeliveryForm', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Guardar entrega' }));
     expect(screen.getByRole('alert').textContent).toBe('Elige una franja de entrega y una de recogida.');
     expect(saveDelivery).not.toHaveBeenCalled();
+  });
+
+  // US-21: el telèfon de contacte és opcional; si s'escriu, ha de tenir de 9 a 15 xifres.
+  it("US-21 · envia el telèfon de contacte, i un telèfon mal escrit no s'envia", async () => {
+    const onSaved = vi.fn();
+    render(<DeliveryForm cart={CART} onSaved={onSaved} />);
+    fillAddress();
+    const phone = screen.getByLabelText(/Teléfono de contacto/);
+    fireEvent.change(phone, { target: { value: '600 11' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar entrega' }));
+    expect(screen.getByRole('alert').textContent).toBe('Escribe un teléfono de contacto de 9 a 15 cifras (puede empezar por +).');
+
+    fireEvent.change(phone, { target: { value: '+34 600 111 222' } });
+    fireEvent.change(screen.getByLabelText('Día de entrega'), { target: { value: '2030-07-03' } });
+    fireEvent.click(await within(await screen.findByRole('radiogroup', { name: 'Entrega' })).findByRole('radio', { name: /^18:00/ }));
+    fireEvent.click(within(await screen.findByRole('radiogroup', { name: 'Recogida' })).getByRole('radio', { name: /^12:00/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar entrega' }));
+    await vi.waitFor(() => expect(onSaved).toHaveBeenCalled());
+    expect(saveDelivery.mock.calls[0][0].contactPhone).toBe('+34 600 111 222');
+  });
+
+  it('US-21 · mostra el telèfon desat', () => {
+    const saved = {
+      valid: false,
+      address: { street: 'Calle 1', postalCode: '46001', city: 'Valencia', accessInstructions: null, contactPhone: '+34600111222' },
+    };
+    render(<DeliveryForm cart={{ ...CART, delivery: saved }} onSaved={() => {}} />);
+    expect(screen.getByLabelText(/Teléfono de contacto/).value).toBe('+34600111222');
   });
 });
