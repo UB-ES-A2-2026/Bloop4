@@ -30,6 +30,8 @@ import { createServiceNotifier } from './tracking/notifier.js';
 import { proofsRouter, riderProofsRouter, sellerServicesRouter } from './routes/proofs.js';
 import { adminIncidentsRouter } from './routes/proofs.js';
 import { createIncidentService } from './proofs/incidents.js';
+// ── US-22 ──
+import { adminServicesRouter } from './routes/adminServices.js';
 // ── US-16 ──
 import { riderLocationRouter } from './routes/locations.js';
 import { bookingLocationsRouter } from './routes/locations.js';
@@ -231,6 +233,11 @@ function mountSprint2(app, ctx) {
     if (incidentService) app.use('/api/admin', adminIncidentsRouter({ incidentRepository, incidentService }));
     app.use('/api/seller', sellerServicesRouter({ proofRepository }));
     app.use('/api', proofsRouter({ proofRepository, proofStore }));
+  }
+  // ── US-22 ──
+  if (ctx.serviceAssignmentRepository) {
+    const { serviceAssignmentRepository, notificationRepository, logger } = ctx;
+    app.use('/api/admin', adminServicesRouter({ serviceAssignmentRepository, notificationRepository, logger }));
   }
   // ── US-16 ──
   if (ctx.locationRepository) {
