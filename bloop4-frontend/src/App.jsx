@@ -11,9 +11,13 @@ import CartPage from './pages/CartPage';
 import SellerHome from './pages/SellerHome';
 import SellerProductForm from './pages/SellerProductForm';
 import VerifyEmailPage from './pages/VerifyEmailPage';
+// ── US-24 ──
+import NewRiderPage from './pages/NewRiderPage';
 import BookingPage from './pages/BookingPage';
 import BookingsPage from './pages/BookingsPage';
 import RiderServicePage from './pages/RiderServicePage';
+// Sprint 3 · panell d'administració comú (idèntic a US-22, US-23 i US-24)
+import AdminPage from './pages/AdminPage';
 // Sprint 2: cada història importa les seves pàgines dins de la seva zona (vegeu CONTRIBUTING.md).
 // ── US-17 ──
 import SellerHoursPage from './pages/SellerHoursPage';
@@ -61,6 +65,15 @@ export default function App() {
           <Route path="/productos/:id" element={<ProductDetail />} />
           <Route path="/iniciar-sesion" element={<LoginPage />} />
           <Route path="/registro" element={<RegisterPage />} />
+          {/* ── US-24 ── */}
+          <Route
+            path="/admin/repartidores/nuevo"
+            element={
+              <RequireRole roles={['admin']}>
+                <NewRiderPage />
+              </RequireRole>
+            }
+          />
           <Route path="/verificar" element={<VerifyEmailPage />} />
           <Route
             path="/reserva"
@@ -116,6 +129,15 @@ export default function App() {
             element={
               <RequireRole roles={['rider']}>
                 <RiderServicePage />
+              </RequireRole>
+            }
+          />
+          {/* Sprint 3 · panell d'administració comú (idèntic a US-22, US-23 i US-24) */}
+          <Route
+            path="/admin"
+            element={
+              <RequireRole roles={['admin']}>
+                <AdminPage />
               </RequireRole>
             }
           />
