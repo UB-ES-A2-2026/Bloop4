@@ -396,6 +396,16 @@ Respostes JSON en camelCase; les llistes van dins de `data`.
 | `GET /api/admin/incidents` | Rol `admin`. Incidències (les obertes primer; filtre `status=open\|resolved`) amb la reserva, el tipus de servei i el venedor |
 | `POST /api/admin/incidents/:id/resolve` | Rol `admin`. Cos `{ note }`. Resol la incidència; si la reserva ja s'ha completat i no en queda cap d'oberta, s'allibera la fiança. `409` si ja estava resolta |
 
+<!-- US-22 -->
+
+#### Assignació de serveis als repartidors (US-22)
+
+| Endpoint | Descripció |
+|---|---|
+| `GET /api/admin/services` | Rol `admin`. Serveis de reserves confirmades que encara no s'han acabat, per ordre d'hora, amb el repartidor (`rider: null` si no en tenen) |
+| `GET /api/admin/services/:id/riders` | Rol `admin`. `{ service, riders }`: tots els repartidors actius amb `free` (no tenen cap altre servei a aquella hora), `fitsVehicle` i `current`; primer els lliures |
+| `PUT /api/admin/services/:id/rider` | Rol `admin`. Cos `{ riderId }`: assigna (o reassigna) el servei i avisa el repartidor. `409` si el servei ja no es pot assignar (`NOT_ASSIGNABLE`), el vehicle no hi arriba (`VEHICLE_TOO_SMALL`) o el repartidor ja té un altre servei (`SCHEDULE_CONFLICT`) |
+
 <!-- US-16 -->
 
 #### Seguiment en un mapa (US-16)
@@ -592,6 +602,14 @@ erDiagram
 | `proof_photos` | `delivery_id`, `event_item_id`, `path`, `content_type` | Fotos de les proves (US-11), en un directori privat (`PROOF_DIR`), no a `/uploads/`. Un trigger comprova que la línia és del mateix servei. |
 | `delivery_proofs`, `proof_items` | `delivery_id`, `rider_id`, `completed_at` · `event_item_id`, `condition`, `note` | Prova d'un servei completat i checklist de cada línia (`correct`, `damaged`, `incomplete`; si no és correcte, cal una nota). |
 | `incidents` | `delivery_id`, `kind`, `description`, `photo_id`, `status`, `resolved_at`, `resolved_by` | Incidències d'un servei (`damaged`, `missing`, `customer_absent`, `other`). Mentre n'hi ha cap d'oberta, la fiança de la reserva no s'allibera. |
+
+<!-- US-22 -->
+
+#### Assignació de serveis als repartidors (US-22)
+
+| Taula | Camps | Regles |
+|---|---|---|
+| `service_assignments` | `delivery_id`, `rider_id`, `previous_rider_id`, `assigned_by`, `assigned_at` | Registre de cada assignació o reassignació feta pel responsable d'operacions. |
 
 <!-- US-16 -->
 
