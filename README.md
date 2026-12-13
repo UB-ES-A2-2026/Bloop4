@@ -381,6 +381,15 @@ Respostes JSON en camelCase; les llistes van dins de `data`.
 | `GET /api/notifications` | Avisos de l'usuari de la sessió (els 20 més recents): `data` (`[{ id, kind, title, body, link, createdAt, readAt }]`) i `unreadCount`. El client rep un avís quan un lliurament o una recollida seva canvia d'estat. `401` sense sessió |
 | `POST /api/notifications/:id/read` · `POST /api/notifications/read-all` | Marca un avís (o tots) com a llegits (`204`). `404` si l'avís és d'un altre usuari |
 
+<!-- US-21 -->
+
+#### Contactar el client des del servei (US-21)
+
+| Endpoint | Descripció |
+|---|---|
+| `PUT /api/cart/delivery` | Ara també accepta `contactPhone` (opcional, de 9 a 15 xifres amb `+` opcional; s'hi treuen espais, guions i parèntesis) |
+| `GET /api/rider/services/:id/contact` | Rider del servei. Contacte del client per trucar-lo o enviar-li un missatge: `{ serviceId, status, customer: { fullName }, phone }` (`phone` pot ser `null`). `404` si el servei no és seu, `409` (`NOT_ACTIVE`) si no està assignat ni en curs |
+
 <!-- US-11 -->
 
 #### Prova de lliurament i recollida (US-11)
@@ -582,6 +591,14 @@ erDiagram
 | Taula | Camps | Regles |
 |---|---|---|
 | `delivery_status_history` | `delivery_id`, `status`, `changed_at` | Cada canvi d'estat d'un servei, escrit per un trigger (no se'n pot saltar cap). Les transicions permeses es validen a l'API. |
+
+<!-- US-21 -->
+
+#### Contactar el client des del servei (US-21)
+
+| Taula | Camps | Regles |
+|---|---|---|
+| `addresses` (+ `contact_phone`) | `contact_phone` | Telèfon de contacte del lliurament (opcional, `^\+?[0-9]{9,15}$`). Només el veu el rider que té el servei assignat. |
 
 <!-- US-11 -->
 
