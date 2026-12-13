@@ -405,6 +405,14 @@ Respostes JSON en camelCase; les llistes van dins de `data`.
 | `GET /api/bookings/:id/locations` | Lliuraments **en curs** de la reserva del client amb l'última posició del rider: `[{ serviceId, seller, timeWindow, location }]`, amb `location` `{ latitude, longitude, accuracy, recordedAt, stale }` (`stale`: fa més de 2 minuts) o `null` si encara no n'ha enviat cap. Quan el lliurament acaba, deixa de sortir i la posició s'esborra. `403` si la reserva és d'un altre client |
 | `POST /api/rider/services/:id/location` | Cos `{ latitude, longitude, accuracy? }` (graus i metres). El rider comparteix la seva posició durant un **lliurament en curs** seu (`204`); es guarda només l'última, amb 6 decimals. `409` si no és un lliurament (`NOT_A_DELIVERY`) o no està en curs (`NOT_IN_TRANSIT`), `429` si s'envia més d'una vegada cada 5 s |
 
+<!-- US-23 -->
+
+#### Panell d'incidències (US-23)
+
+| Endpoint | Descripció |
+|---|---|
+| `GET /api/admin/incident-panel` | Rol `admin`. Incidències **obertes** ordenades per urgència (`high`: material danyat o que falta; `medium`: client absent; `low`: la resta) i, dins de cada nivell, de la més antiga a la més nova. Per resoldre-les, `POST /api/admin/incidents/:id/resolve` (US-11) |
+
 <!-- US-04 -->
 
 #### Valoracions de productes (US-04)
@@ -600,6 +608,14 @@ erDiagram
 | Taula | Camps | Regles |
 |---|---|---|
 | `rider_locations` | `delivery_id`, `rider_id`, `latitude`, `longitude`, `accuracy_m`, `recorded_at` | Última posició del rider d'un **lliurament en curs** (una fila per lliurament, sense historial). Un trigger només l'accepta del rider assignat i amb el lliurament `in_transit`, i un altre l'esborra quan el lliurament canvia d'estat (RGPD). |
+
+<!-- US-23 -->
+
+#### Panell d'incidències (US-23)
+
+| Taula | Camps | Regles |
+|---|---|---|
+| `incidents` (+ `urgency`) | `urgency` | Columna calculada (`GENERATED ALWAYS`) a partir del tipus: 3 (danyat, falta), 2 (client absent), 1 (altres). Índex per a les obertes per urgència. |
 
 <!-- US-04 -->
 
