@@ -341,6 +341,15 @@ Respostes JSON en camelCase; les llistes van dins de `data`.
 | `POST /api/cart/checkout` | Capçalera `Idempotency-Key` obligatòria (8–128 caràcters; repetir-la retorna la mateixa reserva amb `200`). Converteix la cistella en una reserva `pending_payment` i bloqueja les unitats 15 minuts (`holdExpiresAt`). Si el bloqueig caduca sense pagament, les unitats s'alliberen i la reserva torna a ser la cistella (`GET /api/cart` porta `holdExpiredAt`). Revalida productes, preus, dates i franges. `201` amb la reserva; `409 CONFLICT` amb `details.reason` (`UNAVAILABLE` amb `productName`, `CART_CHANGED`, `DELIVERY_MISSING`, `DELIVERY_INVALID`, `DATES_INVALID`, `EMPTY` o `TOO_MANY_PENDING`, màxim 3 reserves pendents) |
 | `POST /api/bookings/:id/cancel` | El client renuncia a una reserva pendent de pagament: s'alliberen les unitats i torna a ser la cistella (`204`). `409` si ja no està pendent |
 
+<!-- US-17 -->
+
+#### Horari d'atenció del venedor (US-17)
+
+| Endpoint | Descripció |
+|---|---|
+| `GET /api/seller/hours` | Rol `seller`. Hores de la setmana en què el venedor **no** atén: `{ blocked: [{ weekday, hour }] }` (`weekday` 1 = dilluns … 7 = diumenge, `hour` 0–23, hora de Madrid) |
+| `PUT /api/seller/hours` | Rol `seller`. Cos `{ blocked: [{ weekday, hour }] }`: substitueix totes les hores bloquejades (com a molt 168; les repetides es treuen). `400` si un dia o una hora no és vàlid. Les franges de lliurament i recollida (`GET /api/delivery-slots`, `PUT /api/cart/delivery`) ja no ofereixen les que toquen una hora bloquejada d'algun venedor de la cistella |
+
 <!-- US-08 -->
 
 #### Pagament i fiança (US-08)
@@ -548,6 +557,14 @@ erDiagram
 | Taula | Camps | Regles |
 |---|---|---|
 | `events` (010), `event_item_units` (010) | `hold_expired_at`, `checkout_key` · `EXCLUDE` | En confirmar la cistella, l'esdeveniment passa a `pending_payment` i bloqueja unitats fins a `hold_expires_at` (15 min). `EXCLUDE USING gist (unit_id WITH =, reserved_period WITH &&) WHERE (is_active)` impedeix la doble reserva (SQLSTATE `23P01`). `checkout_key` és únic per client (idempotència). |
+
+<!-- US-17 -->
+
+#### Horari d'atenció del venedor (US-17)
+
+| Taula | Camps | Regles |
+|---|---|---|
+| `seller_blocked_hours` | `seller_id`, `weekday`, `hour` | Hora bloquejada de l'horari setmanal del venedor (1–7, 0–23, hora de Madrid). Una franja de 2 h no es pot triar si algun venedor de la cistella en té bloquejada alguna de les dues hores. |
 
 <!-- US-08 -->
 
