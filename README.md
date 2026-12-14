@@ -448,6 +448,15 @@ Quan una reserva es confirma (fet `bookingConfirmed`), cada venedor amb compte r
 | `POST /api/products/:id/reviews` | Cos `{ bookingId, rating, comment? }` (1–5, comentari de fins a 1.000 caràcters). Només un client amb una reserva **finalitzada** (material recollit) que contenia el producte. `401` sense sessió, `403` si aquella reserva no és seva o no té el producte (`NOT_RENTED`) o encara no ha acabat (`NOT_FINISHED`), `409` si ja l'ha valorat amb aquella reserva |
 | `POST /api/admin/reviews/:id/hide` | Rol `admin`. Oculta una valoració ofensiva o inadequada (`204`): deixa de sortir a la llista i de comptar a la mitjana. `404` si no existeix |
 
+<!-- US-24 -->
+
+#### Alta de repartidors des del panell (US-24)
+
+| Endpoint | Descripció |
+|---|---|
+| `GET /api/admin/riders` | Rol `admin`. Tots els repartidors amb el vehicle i la fitxa (`drivingLicense`, `weeklyHours`), per ordre alfabètic |
+| `POST /api/admin/riders/onboarding` | Rol `admin`. Cos `{ fullName, email, nationalId, drivingLicense, address, weeklyHours, vehicleType, comments? }`: converteix el compte verificat `email` en repartidor i en desa la fitxa. `400 MISSING_FIELDS` amb `details.fields` si falta algun camp obligatori, `400` si el DNI/NIE no és vàlid, `404` si no hi ha cap compte amb el correu, `409` si ja és repartidor o el DNI/NIE ja és d'un altre |
+
 <!-- fi de les zones -->
 
 
@@ -663,6 +672,14 @@ erDiagram
 | Taula | Camps | Regles |
 |---|---|---|
 | `reviews` | `product_id`, `event_id`, `customer_id`, `rating`, `comment`, `hidden`, `hidden_at`, `hidden_by` | Valoració (1–5, comentari opcional de fins a 1.000 caràcters) d'un producte per part del client d'una reserva **finalitzada** que el contenia (ho comprova un trigger). Una per client, producte i reserva. Les ocultes per l'administrador no es mostren ni compten a la mitjana. |
+
+<!-- US-24 -->
+
+#### Alta de repartidors des del panell (US-24)
+
+| Taula | Camps | Regles |
+|---|---|---|
+| `rider_details` | `user_id`, `full_name`, `national_id`, `driving_license`, `address`, `weekly_hours`, `comments`, `created_by` | Fitxa del repartidor (dades de la contractació). DNI o NIE únic i amb format, carnet conegut i jornada d'1 a 60 h setmanals. Només la veuen els administradors. |
 
 <!-- fi de les zones -->
 
