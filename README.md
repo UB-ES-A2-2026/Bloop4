@@ -379,6 +379,14 @@ Respostes JSON en camelCase; les llistes van dins de `data`.
 |---|---|
 | `GET /api/rider/services` | Serveis assignats al rider de la sessió. Amb `date=AAAA-MM-DD` (hora de Madrid), els d'aquell dia en qualsevol estat; sense, els propers actius. Cada servei porta `status`, `timeWindow`, `address`, `customer`, `items`, `bookingNumber` i `changedSinceAssigned` (la franja, l'estat o el vehicle han canviat després d'acceptar-lo) |
 
+<!-- US-20 -->
+
+#### Perfil públic de l'empresa (US-20)
+
+| Endpoint | Descripció |
+|---|---|
+| `GET /api/sellers/:id` | Públic. Perfil de l'empresa arrendadora: `{ id, legalName, city, description, rating, productCount, products }`. `rating` (`{ average, count }`) és la mitjana de **totes** les valoracions visibles dels seus productes (un decimal, `null` sense valoracions); `products`, els publicats amb la seva valoració. `404` si no existeix |
+
 <!-- US-09 -->
 
 #### Seguiment de la comanda (US-09)
@@ -591,6 +599,14 @@ erDiagram
 | Taula | Camps | Regles |
 |---|---|---|
 | `deliveries` (013) | índex | Índex `(rider_id, lower(time_window))` per a la llista del rider. |
+
+<!-- US-20 -->
+
+#### Perfil públic de l'empresa (US-20)
+
+| Taula | Camps | Regles |
+|---|---|---|
+| `sellers` (+ `description`) i vista `seller_ratings` | `description`; `seller_id`, `average`, `count` | Presentació pública de l'empresa (fins a 2.000 caràcters) i la seva valoració: mitjana de les valoracions visibles de tots els seus productes. |
 
 <!-- US-09 -->
 
