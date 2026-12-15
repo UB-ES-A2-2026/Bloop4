@@ -361,6 +361,15 @@ Respostes JSON en camelCase; les llistes van dins de `data`.
 | `POST /api/payments/webhook` | Avisos de la passarel·la, autenticats per la signatura (`Stripe-Signature`), sense sessió. La reserva només passa a `confirmed` aquí. `400 INVALID_SIGNATURE` si la signatura no és vàlida; els avisos repetits s'ignoren |
 | `POST /api/payments/mock/complete` | Només amb `PAYMENT_PROVIDER=mock`: cos `{ ref, cardNumber }` amb una targeta de prova (`4242 4242 4242 4242` paga, `4000 0000 0000 0002` es rebutja). El servidor signa l'avís i el processa com un webhook; respon `{ result: 'succeeded' | 'failed' }` |
 
+<!-- US-18 -->
+
+#### Dies tancats del venedor (US-18)
+
+| Endpoint | Descripció |
+|---|---|
+| `GET /api/seller/closed-days` | Rol `seller`. Tots els dies tancats (festius, vacances) del venedor: `{ days: ['AAAA-MM-DD', …] }` |
+| `PUT /api/seller/closed-days` | Rol `seller`. Cos `{ days: ['AAAA-MM-DD', …] }`: substitueix els dies tancats d'avui en endavant (els passats no es toquen). `400` si una data no existeix o és d'abans d'avui. Aquells dies cap producte del venedor surt disponible (`/api/products/:id/availability` i el calendari) |
+
 <!-- US-14 -->
 
 #### Acceptació de serveis pel rider (US-14)
@@ -575,6 +584,14 @@ erDiagram
 | `payments` | `event_id`, `provider`, `provider_ref`, `checkout_url`, `charge_ref`, `customer_ref`, `amount`, `currency`, `status`, `receipt_number`, `paid_at` | Un intent de cobrament d'una reserva a la passarel·la (`mock` o `stripe`). `status`: `pending`, `succeeded`, `failed`, `cancelled` o `refunded`. Índexs únics parcials: com a molt un pagament en curs i un de completat per reserva. **Cap dada de targeta.** |
 | `deposit_holds` | `event_id`, `amount`, `currency`, `status`, `scheduled_for`, `provider_ref`, `held_at`, `released_at` | Retenció de la fiança (una per reserva): `scheduled` (es farà 7 dies abans del lliurament), `held`, `released` o `failed`. |
 | `payment_webhook_events` | `provider`, `event_ref` | Avisos de la passarel·la ja processats (idempotència del webhook). |
+
+<!-- US-18 -->
+
+#### Dies tancats del venedor (US-18)
+
+| Taula | Camps | Regles |
+|---|---|---|
+| `seller_closed_days` | `seller_id`, `day` | Dia (hora de Madrid) en què el venedor no treballa. Un lloguer que el toca no té cap unitat lliure dels seus productes. |
 
 <!-- US-14 -->
 
