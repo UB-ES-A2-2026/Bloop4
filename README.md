@@ -618,6 +618,11 @@ Decisions comunes:
 - Les claus foranes són `ON DELETE RESTRICT`: no es pot esborrar una categoria o un venedor
   que encara té productes (ni una categoria amb subcategories).
 - Els textos obligatoris no poden ser buits (`CHECK (btrim(...) <> '')`).
+- Els noms que es mostren ordenats (`products.name`, `categories.name`, `sellers.legal_name`,
+  `users.full_name` i `rider_details.full_name`) fan servir la intercalació ICU `es-x-icu` (026, #242):
+  ordenen en castellà («altavoz > Árbol > Máquina > Mesa > Ñandú > Zeta») a qualsevol imatge de
+  PostgreSQL. Amb la de `postgres:16-alpine`, `en_US.utf8` ordenaria per bytes. Les columnes de text
+  noves que es mostrin ordenades han de portar `COLLATE "es-x-icu"`.
 - Hi ha índexs a `categories.parent_id`, `products.category_id` i `products.seller_id`.
 - Filtrar per una categoria pare inclou els productes de les seves subcategories (consulta
   recursiva; vegeu [`db/queries/examples.sql`](db/queries/examples.sql)).
