@@ -13,7 +13,10 @@ export default defineConfig({
   forbidOnly: CI,
   // A la CI, un reintent: si passa a la segona, la prova surt com a inestable (flaky) a l'informe.
   retries: CI ? 1 : 0,
-  workers: CI ? 2 : undefined,
+  // 2 workers també en local: a Docker Desktop per a Windows, amb més connexions alhora el reenviament
+  // dels ports publicats es bloqueja ~10 s i les proves fallen per temps (l'API, dins de Docker, respon
+  // en < 100 ms). A la CI ja eren 2.
+  workers: 2,
   timeout: 60_000,
   expect: { timeout: 10_000 },
   reporter: CI
