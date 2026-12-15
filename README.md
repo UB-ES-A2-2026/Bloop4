@@ -307,9 +307,9 @@ Respostes JSON en camelCase; les llistes van dins de `data`.
 | `GET /api/auth/me` | Usuari de la sessió: `id`, `email`, `fullName`, `status`, `roles`, `seller` (`{ id, legalName, city }` o `null`). `401` sense sessió |
 | `GET /api/seller/products` | Productes del venedor de la sessió (esborranys i publicats) amb `status`, `units`, pes, mides i fotos (`[{ id, path, altText }]`). `401` sense sessió, `403` si no és venedor |
 | `POST /api/seller/products` | Crea un esborrany. Obligatoris: `name` (3–120), `categoryId`, `dailyPrice` (`"45.00"`). Opcionals: `depositAmount`, `description`, `insurance`, `specs` (objecte), `units` (0–500), `weightKg`, `lengthCm`, `widthCm`, `heightCm`. Cal el correu verificat (`403`) |
-| `PATCH /api/seller/products/:id` | Canvia només els camps enviats. `403` si el producte és d'un altre venedor, `404` si no existeix |
+| `PATCH /api/seller/products/:id` | Canvia només els camps enviats. `403` si el producte és d'un altre venedor, `404` si no existeix. Un esborrany es pot desar sense fotos; un producte **publicat** sense cap foto, no: `409` (`PHOTO_REQUIRED`) |
 | `POST /api/seller/products/:id/images` | Puja una foto (`multipart/form-data`, camp `photo`): JPEG, PNG o WebP comprovats pel contingut, 10 MB com a màxim, 10 fotos per producte (`409`) |
-| `DELETE /api/seller/products/:id/images/:imageId` | Esborra la foto i el seu fitxer (`204`) |
+| `DELETE /api/seller/products/:id/images/:imageId` | Esborra la foto i el seu fitxer (`204`). L'última foto d'un producte publicat no es pot esborrar: `409` (`LAST_PHOTO`) |
 | `POST /api/seller/products/:id/publish` | Publica el producte. `403` si el venedor no està verificat; `400` amb `details.missing` si falta nom, categoria, una foto, preu > 0, unitats ≥ 1, pes o mides |
 | `GET /api/products/:id/availability` | `from` i `to` en ISO 8601 amb zona horària (`2030-06-15T10:00:00+02:00`). Retorna `availableUnits`, `totalUnits`, `billableDays`, `totalPrice` (string) i `currency`, i si no n'hi ha cap de lliure, fins a 3 `suggestions` (`[{ from, to, availableUnits }]`) de dates properes. `400` si falta la zona, si `to` ≤ `from` o si és al passat. És informativa: no reserva res |
 | `GET /api/products/:id/availability/calendar` | `month=AAAA-MM`. Retorna `unavailableDays` (`AAAA-MM-DD`, hora de Madrid): dies en què cap unitat queda lliure |
@@ -321,7 +321,7 @@ Respostes JSON en camelCase; les llistes van dins de `data`.
 | `GET /api/delivery-slots` | `postalCode` (5 dígits) i `date` (`AAAA-MM-DD`). Franges de 2 h (08:00–22:00, hora de Madrid) per a la cistella del client, amb `available` (hi ha capacitat a tots els venedors i falten com a mínim 24 h). `400 OUT_OF_COVERAGE` amb `details.sellers` si algun venedor no reparteix al codi postal |
 | `PUT /api/cart/delivery` | Cos `{ street, postalCode, city, accessInstructions?, deliveryStartsAt, pickupStartsAt }`. El lliurament ha d'acabar abans de l'inici de l'esdeveniment i la recollida començar després del final. Tria el vehicle de cada venedor pel pes i el volum i en desa el preu. `GET /api/cart` retorna aleshores `delivery`, `totals.transport` i `readyForPayment` |
 | `GET /api/products/:id` | Fitxa d'un producte: les dades del llistat més `description`, `depositAmount` (string), `insurance` (`null` = sense assegurança), `specs` (objecte) i `images` (`[{ path, altText }]`, ordenades). `400` si l'id no és un UUID, `404` si no existeix |
-| `GET /api/products` | Productes paginats. `categoryId` (UUID separats per comes; inclou les subcategories), `q` (cerca de 2 a 100 caràcters), `page` (≥ 1), `pageSize` (1–100, per defecte 24) |
+| `GET /api/products` | Productes paginats. `categoryId` (UUID separats per comes; inclou les subcategories), `q` (cerca de 2 a 100 caràcters), `page` (≥ 1), `pageSize` (1–100, per defecte 24). Cada producte porta `image` (`{ path, altText }`): la primera foto de la fitxa (menor `sort_order`), que surt a la targeta del catàleg; `null` si no en té i aleshores es veu la il·lustració de la categoria |
 
 **Sprint 2.** Les reserves del client les fan servir diverses històries (fonaments). Totes les rutes `/api/rider` demanen el rol `rider` amb el vehicle (`403` si no en té). Cada història té la seva taula.
 
@@ -627,6 +627,10 @@ Decisions comunes:
 [`db/seeds/001_catalog.sql`](db/seeds/001_catalog.sql) carrega **2 venedors, 14 categories
 (4 arrels i 10 subcategories) i 15 productes**. Els IDs són fixos i llegibles
 (`a…` venedors, `c…` categories, `d…` productes) per poder-los referenciar als tests.
+
+Tots els productes tenen com a mínim una foto: les de [`002_product_details.sql`](db/seeds/002_product_details.sql) i,
+per a la resta, [`019_product_photos.sql`](db/seeds/019_product_photos.sql). Són il·lustracions SVG de
+`bloop4-frontend/public/images/products/`; la primera de cada producte surt a la seva targeta del catàleg.
 
 [`db/seeds/007_riders.sql`](db/seeds/007_riders.sql) afegeix 2 riders: `rider@example.com` (furgoneta) i
 `rider2@example.com` (bicicleta de càrrega), amb la mateixa contrasenya de desenvolupament que la resta.
