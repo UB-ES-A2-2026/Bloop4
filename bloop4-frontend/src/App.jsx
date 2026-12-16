@@ -12,6 +12,8 @@ import SellerHome from './pages/SellerHome';
 import SellerProductForm from './pages/SellerProductForm';
 import VerifyEmailPage from './pages/VerifyEmailPage';
 import BookingPage from './pages/BookingPage';
+// ── US-23 ──
+import IncidentsPanelPage from './pages/IncidentsPanelPage';
 import BookingsPage from './pages/BookingsPage';
 // ── US-22 ──
 import AssignServicePage from './pages/AssignServicePage';
@@ -77,6 +79,15 @@ export default function App() {
             }
           />
           <Route path="/iniciar-sesion" element={<LoginPage />} />
+          {/* ── US-23 ── */}
+          <Route
+            path="/admin/incidencias"
+            element={
+              <RequireRole roles={['admin']}>
+                <IncidentsPanelPage />
+              </RequireRole>
+            }
+          />
           <Route path="/registro" element={<RegisterPage />} />
           <Route path="/verificar" element={<VerifyEmailPage />} />
           <Route
