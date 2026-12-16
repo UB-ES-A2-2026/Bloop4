@@ -14,7 +14,11 @@ import VerifyEmailPage from './pages/VerifyEmailPage';
 // ── US-24 ──
 import NewRiderPage from './pages/NewRiderPage';
 import BookingPage from './pages/BookingPage';
+// ── US-23 ──
+import IncidentsPanelPage from './pages/IncidentsPanelPage';
 import BookingsPage from './pages/BookingsPage';
+// ── US-22 ──
+import AssignServicePage from './pages/AssignServicePage';
 import RiderServicePage from './pages/RiderServicePage';
 // Sprint 3 · panell d'administració comú (idèntic a US-22, US-23 i US-24)
 import AdminPage from './pages/AdminPage';
@@ -32,9 +36,13 @@ import SellerBookingPage from './pages/SellerBookingPage';
 import SellerBookingRejectPage from './pages/SellerBookingRejectPage';
 // ── US-15 ──
 import MyServicesPage from './pages/MyServicesPage';
+// ── US-20 ──
+import SellerProfilePage from './pages/SellerProfilePage';
 // ── US-11 ──
 import ProofPage from './pages/ProofPage';
 import SellerServicesPage from './pages/SellerServicesPage';
+// ── US-21 ──
+import ContactCustomerPage from './pages/ContactCustomerPage';
 // ── fi de les zones ──
 
 function NotFoundPage() {
@@ -63,7 +71,25 @@ export default function App() {
             }
           />
           <Route path="/productos/:id" element={<ProductDetail />} />
+          {/* ── US-22 ── */}
+          <Route
+            path="/admin/servicios/:id/asignar"
+            element={
+              <RequireRole roles={['admin']}>
+                <AssignServicePage />
+              </RequireRole>
+            }
+          />
           <Route path="/iniciar-sesion" element={<LoginPage />} />
+          {/* ── US-23 ── */}
+          <Route
+            path="/admin/incidencias"
+            element={
+              <RequireRole roles={['admin']}>
+                <IncidentsPanelPage />
+              </RequireRole>
+            }
+          />
           <Route path="/registro" element={<RegisterPage />} />
           {/* ── US-24 ── */}
           <Route
@@ -204,6 +230,8 @@ export default function App() {
               </RequireRole>
             }
           />
+          {/* ── US-20 ── */}
+          <Route path="/empresas/:id" element={<SellerProfilePage />} />
           {/* ── US-11 ── */}
           <Route
             path="/vendedor/servicios"
@@ -218,6 +246,15 @@ export default function App() {
             element={
               <RequireRole roles={['customer', 'seller', 'rider', 'admin']}>
                 <ProofPage />
+              </RequireRole>
+            }
+          />
+          {/* ── US-21 ── */}
+          <Route
+            path="/repartidor/servicios/:id/contactar"
+            element={
+              <RequireRole roles={['rider']}>
+                <ContactCustomerPage />
               </RequireRole>
             }
           />

@@ -65,7 +65,10 @@ describe('ProductDetail', () => {
     expect(screen.getByText(/^400\s€$/)).toBeTruthy();
     expect(screen.getByText('Cubre daños por viento y lluvia.')).toBeTruthy();
     expect(screen.getByText('Carpa de lona blanca para bodas.')).toBeTruthy();
-    expect(screen.getByText('Sonido Levante S.L. · Valencia')).toBeTruthy();
+    // US-20: el nom de l'empresa porta al seu perfil públic.
+    const vendor = screen.getByRole('link', { name: 'Sonido Levante S.L.' });
+    expect(vendor.getAttribute('href')).toMatch(/^\/empresas\/.+/);
+    expect(vendor.parentElement.textContent).toBe('Sonido Levante S.L. · Valencia');
     expect(screen.getByRole('img', { name: 'Carpa jaima blanca' }).getAttribute('loading')).toBe('lazy');
   });
 
