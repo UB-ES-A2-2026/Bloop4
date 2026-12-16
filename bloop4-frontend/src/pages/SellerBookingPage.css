@@ -1,0 +1,67 @@
+/* US-19 · Reserves del venedor: resposta a una reserva nova i secció «Reservas» del panell. */
+.seller-booking__actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 24px;
+}
+
+.seller-booking__cancel {
+  padding: 14px 20px;
+  border-radius: 14px;
+  background: #d92d20;
+  color: #fff;
+  font: 600 14px/1 var(--font-body);
+  text-decoration: none;
+}
+
+.btn-primary.seller-booking__accept {
+  background: #1d4ed8;
+}
+
+.seller-booking__continue {
+  display: flex;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+.seller-booking__badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font: 600 12px/1.4 var(--font-body);
+}
+
+.seller-booking__badge--pending {
+  background: #fef0c7;
+  color: #93370d;
+}
+
+.seller-booking__badge--accepted {
+  background: #d1fadf;
+  color: #05603a;
+}
+
+.seller-booking__badge--rejected {
+  background: #fee4e2;
+  color: #b42318;
+}
+
+.seller-bookings {
+  margin-top: 32px;
+}
+
+.seller-bookings__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.seller-bookings__item {
+  display: grid;
+  grid-template-columns: minmax(140px, auto) auto 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
