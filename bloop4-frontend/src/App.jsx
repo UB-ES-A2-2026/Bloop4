@@ -15,6 +15,8 @@ import BookingPage from './pages/BookingPage';
 import BookingsPage from './pages/BookingsPage';
 import RiderServicePage from './pages/RiderServicePage';
 // Sprint 2: cada història importa les seves pàgines dins de la seva zona (vegeu CONTRIBUTING.md).
+// ── US-17 ──
+import SellerHoursPage from './pages/SellerHoursPage';
 // ── US-08 ──
 import MockPaymentPage from './pages/MockPaymentPage';
 // ── US-14 ──
@@ -113,6 +115,15 @@ export default function App() {
             }
           />
           {/* Sprint 2 · zones de les històries: cada història afegeix les seves rutes dins de la seva. */}
+          {/* ── US-17 ── */}
+          <Route
+            path="/vendedor/horario"
+            element={
+              <RequireRole roles={['seller']}>
+                <SellerHoursPage />
+              </RequireRole>
+            }
+          />
           {/* ── US-08 ── */}
           <Route
             path="/pago-simulado"

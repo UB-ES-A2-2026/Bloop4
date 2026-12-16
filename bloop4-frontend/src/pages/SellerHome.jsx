@@ -29,6 +29,8 @@ export default function SellerHome() {
       <div className="seller__header">
         <h1 id="seller-title" className="catalog__title">{user.seller?.legalName ?? user.fullName}</h1>
         <div className="service__actions">
+          {/* ── US-17 ── */}
+          <Link className="btn-outline" to="/vendedor/horario">Limitar horarios de atención</Link>
           <Link className="btn-outline" to="/vendedor/servicios">Entregas y recogidas</Link>
           <Link className="btn-primary" to="/vendedor/productos/nuevo">Nuevo producto</Link>
         </div>
