@@ -47,8 +47,9 @@ function ProductInfo({ product }) {
       <div className="detail__info">
         <div className="eyebrow">{product.parentCategory ? `${product.parentCategory.name} · ` : ''}{product.category.name}</div>
         <h1 className="detail__title">{product.name}</h1>
+        {/* US-20: el nom de l'empresa porta al seu perfil públic, amb la seva valoració mitjana. */}
         <p className="card__vendor">
-          {product.seller.legalName} · {product.seller.city}
+          <Link to={`/empresas/${product.seller.id}`}>{product.seller.legalName}</Link> · {product.seller.city}
         </p>
 
         <dl className="detail__prices">
