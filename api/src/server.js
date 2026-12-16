@@ -50,6 +50,8 @@ import { createLocationRepository } from './repositories/locationRepository.js';
 import { createIncidentPanelRepository } from './repositories/incidentPanelRepository.js';
 // ── US-04 ──
 import { createReviewRepository } from './repositories/reviewRepository.js';
+// ── US-24 ──
+import { createRiderOnboardingRepository } from './repositories/riderOnboardingRepository.js';
 // ── fi de les zones ──
 
 const port = Number(process.env.PORT ?? 3000);
@@ -119,6 +121,8 @@ deps.locationRepository = createLocationRepository(pool);
 deps.incidentPanelRepository = createIncidentPanelRepository(pool);
 // ── US-04 ──
 deps.reviewRepository = createReviewRepository(pool);
+// ── US-24 ──
+deps.riderOnboardingRepository = createRiderOnboardingRepository(pool);
 // ── fi de les zones ──
 
 const app = createApp({

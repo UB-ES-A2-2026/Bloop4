@@ -11,6 +11,8 @@ import CartPage from './pages/CartPage';
 import SellerHome from './pages/SellerHome';
 import SellerProductForm from './pages/SellerProductForm';
 import VerifyEmailPage from './pages/VerifyEmailPage';
+// ── US-24 ──
+import NewRiderPage from './pages/NewRiderPage';
 import BookingPage from './pages/BookingPage';
 // ── US-23 ──
 import IncidentsPanelPage from './pages/IncidentsPanelPage';
@@ -89,6 +91,15 @@ export default function App() {
             }
           />
           <Route path="/registro" element={<RegisterPage />} />
+          {/* ── US-24 ── */}
+          <Route
+            path="/admin/repartidores/nuevo"
+            element={
+              <RequireRole roles={['admin']}>
+                <NewRiderPage />
+              </RequireRole>
+            }
+          />
           <Route path="/verificar" element={<VerifyEmailPage />} />
           <Route
             path="/reserva"
