@@ -28,6 +28,8 @@ import { adminRidersRouter, riderAcceptanceRouter } from './routes/riderAcceptan
 import { notifySellersInApp, sellerBookingsRouter } from './routes/sellerBookings.js';
 // ── US-15 ──
 import { riderScheduleRouter } from './routes/riderSchedule.js';
+// ── US-20 ──
+import { sellerProfilesRouter } from './routes/sellerProfiles.js';
 // ── US-09 ──
 import { bookingTrackingRouter, riderTrackingRouter } from './routes/tracking.js';
 import { notificationsRouter } from './routes/notifications.js';
@@ -220,6 +222,10 @@ function mountSprint2(app, ctx) {
   // ── US-15 ──
   if (ctx.riderScheduleRepository && ctx.riderRepository) {
     app.use('/api/rider', riderScheduleRouter({ riderScheduleRepository: ctx.riderScheduleRepository }));
+  }
+  // ── US-20 ──
+  if (ctx.sellerProfileRepository) {
+    app.use('/api', sellerProfilesRouter({ sellerProfileRepository: ctx.sellerProfileRepository }));
   }
   // ── US-09 ──
   if (ctx.notificationRepository) {

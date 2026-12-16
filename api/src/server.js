@@ -32,6 +32,8 @@ import { createAcceptanceRepository } from './repositories/acceptanceRepository.
 import { createSellerBookingRepository } from './repositories/sellerBookingRepository.js';
 // ── US-15 ──
 import { createRiderScheduleRepository } from './repositories/riderScheduleRepository.js';
+// ── US-20 ──
+import { createSellerProfileRepository } from './repositories/sellerProfileRepository.js';
 // ── US-09 ──
 import { createTrackingRepository } from './repositories/trackingRepository.js';
 // ── US-11 ──
@@ -92,6 +94,8 @@ deps.acceptanceRepository = createAcceptanceRepository(pool);
 deps.sellerBookingRepository = createSellerBookingRepository(pool);
 // ── US-15 ──
 deps.riderScheduleRepository = createRiderScheduleRepository(pool);
+// ── US-20 ──
+deps.sellerProfileRepository = createSellerProfileRepository(pool);
 // ── US-09 ──
 deps.trackingRepository = createTrackingRepository(pool);
 // ── US-11 ──
