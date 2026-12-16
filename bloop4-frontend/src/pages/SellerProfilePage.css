@@ -1,0 +1,27 @@
+/* US-20 · Perfil públic de l'empresa arrendadora i la seva valoració mitjana. */
+.seller-profile__summary {
+  margin: 16px 0;
+  padding: 16px 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.seller-profile__summary .detail__subtitle {
+  margin-top: 0;
+}
+
+.seller-profile__rating {
+  font: 500 16px/1.4 var(--font-body);
+}
+
+.seller-profile__stars {
+  color: #b54708;
+  letter-spacing: 2px;
+}
+
+.seller-profile__products {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

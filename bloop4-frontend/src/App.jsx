@@ -11,19 +11,38 @@ import CartPage from './pages/CartPage';
 import SellerHome from './pages/SellerHome';
 import SellerProductForm from './pages/SellerProductForm';
 import VerifyEmailPage from './pages/VerifyEmailPage';
+// ── US-24 ──
+import NewRiderPage from './pages/NewRiderPage';
 import BookingPage from './pages/BookingPage';
+// ── US-23 ──
+import IncidentsPanelPage from './pages/IncidentsPanelPage';
 import BookingsPage from './pages/BookingsPage';
+// ── US-22 ──
+import AssignServicePage from './pages/AssignServicePage';
 import RiderServicePage from './pages/RiderServicePage';
+// Sprint 3 · panell d'administració comú (idèntic a US-22, US-23 i US-24)
+import AdminPage from './pages/AdminPage';
 // Sprint 2: cada història importa les seves pàgines dins de la seva zona (vegeu CONTRIBUTING.md).
+// ── US-17 ──
+import SellerHoursPage from './pages/SellerHoursPage';
 // ── US-08 ──
 import MockPaymentPage from './pages/MockPaymentPage';
+// ── US-18 ──
+import ClosedDaysPage from './pages/ClosedDaysPage';
 // ── US-14 ──
 import AvailableServicesPage from './pages/AvailableServicesPage';
+// ── US-19 ──
+import SellerBookingPage from './pages/SellerBookingPage';
+import SellerBookingRejectPage from './pages/SellerBookingRejectPage';
 // ── US-15 ──
 import MyServicesPage from './pages/MyServicesPage';
+// ── US-20 ──
+import SellerProfilePage from './pages/SellerProfilePage';
 // ── US-11 ──
 import ProofPage from './pages/ProofPage';
 import SellerServicesPage from './pages/SellerServicesPage';
+// ── US-21 ──
+import ContactCustomerPage from './pages/ContactCustomerPage';
 // ── fi de les zones ──
 
 function NotFoundPage() {
@@ -52,8 +71,35 @@ export default function App() {
             }
           />
           <Route path="/productos/:id" element={<ProductDetail />} />
+          {/* ── US-22 ── */}
+          <Route
+            path="/admin/servicios/:id/asignar"
+            element={
+              <RequireRole roles={['admin']}>
+                <AssignServicePage />
+              </RequireRole>
+            }
+          />
           <Route path="/iniciar-sesion" element={<LoginPage />} />
+          {/* ── US-23 ── */}
+          <Route
+            path="/admin/incidencias"
+            element={
+              <RequireRole roles={['admin']}>
+                <IncidentsPanelPage />
+              </RequireRole>
+            }
+          />
           <Route path="/registro" element={<RegisterPage />} />
+          {/* ── US-24 ── */}
+          <Route
+            path="/admin/repartidores/nuevo"
+            element={
+              <RequireRole roles={['admin']}>
+                <NewRiderPage />
+              </RequireRole>
+            }
+          />
           <Route path="/verificar" element={<VerifyEmailPage />} />
           <Route
             path="/reserva"
@@ -112,13 +158,40 @@ export default function App() {
               </RequireRole>
             }
           />
+          {/* Sprint 3 · panell d'administració comú (idèntic a US-22, US-23 i US-24) */}
+          <Route
+            path="/admin"
+            element={
+              <RequireRole roles={['admin']}>
+                <AdminPage />
+              </RequireRole>
+            }
+          />
           {/* Sprint 2 · zones de les històries: cada història afegeix les seves rutes dins de la seva. */}
+          {/* ── US-17 ── */}
+          <Route
+            path="/vendedor/horario"
+            element={
+              <RequireRole roles={['seller']}>
+                <SellerHoursPage />
+              </RequireRole>
+            }
+          />
           {/* ── US-08 ── */}
           <Route
             path="/pago-simulado"
             element={
               <RequireRole roles={['customer']}>
                 <MockPaymentPage />
+              </RequireRole>
+            }
+          />
+          {/* ── US-18 ── */}
+          <Route
+            path="/vendedor/vacaciones"
+            element={
+              <RequireRole roles={['seller']}>
+                <ClosedDaysPage />
               </RequireRole>
             }
           />
@@ -131,6 +204,23 @@ export default function App() {
               </RequireRole>
             }
           />
+          {/* ── US-19 ── */}
+          <Route
+            path="/vendedor/reservas/:id"
+            element={
+              <RequireRole roles={['seller']}>
+                <SellerBookingPage />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="/vendedor/reservas/:id/cancelar"
+            element={
+              <RequireRole roles={['seller']}>
+                <SellerBookingRejectPage />
+              </RequireRole>
+            }
+          />
           {/* ── US-15 ── */}
           <Route
             path="/repartidor"
@@ -140,6 +230,8 @@ export default function App() {
               </RequireRole>
             }
           />
+          {/* ── US-20 ── */}
+          <Route path="/empresas/:id" element={<SellerProfilePage />} />
           {/* ── US-11 ── */}
           <Route
             path="/vendedor/servicios"
@@ -154,6 +246,15 @@ export default function App() {
             element={
               <RequireRole roles={['customer', 'seller', 'rider', 'admin']}>
                 <ProofPage />
+              </RequireRole>
+            }
+          />
+          {/* ── US-21 ── */}
+          <Route
+            path="/repartidor/servicios/:id/contactar"
+            element={
+              <RequireRole roles={['rider']}>
+                <ContactCustomerPage />
               </RequireRole>
             }
           />

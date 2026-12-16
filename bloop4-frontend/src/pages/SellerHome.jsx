@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import StatusPanel from '../components/StatusPanel';
+// ── US-19 ──
+import SellerBookings from '../components/SellerBookings';
 import { fetchMyProducts } from '../api/sellerApi';
 import { useAuth } from '../auth/AuthContext';
 import { formatPrice } from '../lib/format';
@@ -29,7 +31,11 @@ export default function SellerHome() {
       <div className="seller__header">
         <h1 id="seller-title" className="catalog__title">{user.seller?.legalName ?? user.fullName}</h1>
         <div className="service__actions">
+          {/* ── US-17 ── */}
+          <Link className="btn-outline" to="/vendedor/horario">Limitar horarios de atención</Link>
           <Link className="btn-outline" to="/vendedor/servicios">Entregas y recogidas</Link>
+          {/* ── US-18 ── */}
+          <Link className="btn-outline" to="/vendedor/vacaciones">Marcar vacaciones</Link>
           <Link className="btn-primary" to="/vendedor/productos/nuevo">Nuevo producto</Link>
         </div>
       </div>
@@ -67,6 +73,8 @@ export default function SellerHome() {
           </tbody>
         </table>
       )}
+      {/* ── US-19 ── */}
+      <SellerBookings />
     </section>
   );
 }

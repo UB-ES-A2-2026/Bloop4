@@ -307,9 +307,9 @@ Respostes JSON en camelCase; les llistes van dins de `data`.
 | `GET /api/auth/me` | Usuari de la sessió: `id`, `email`, `fullName`, `status`, `roles`, `seller` (`{ id, legalName, city }` o `null`). `401` sense sessió |
 | `GET /api/seller/products` | Productes del venedor de la sessió (esborranys i publicats) amb `status`, `units`, pes, mides i fotos (`[{ id, path, altText }]`). `401` sense sessió, `403` si no és venedor |
 | `POST /api/seller/products` | Crea un esborrany. Obligatoris: `name` (3–120), `categoryId`, `dailyPrice` (`"45.00"`). Opcionals: `depositAmount`, `description`, `insurance`, `specs` (objecte), `units` (0–500), `weightKg`, `lengthCm`, `widthCm`, `heightCm`. Cal el correu verificat (`403`) |
-| `PATCH /api/seller/products/:id` | Canvia només els camps enviats. `403` si el producte és d'un altre venedor, `404` si no existeix |
+| `PATCH /api/seller/products/:id` | Canvia només els camps enviats. `403` si el producte és d'un altre venedor, `404` si no existeix. Un esborrany es pot desar sense fotos; un producte **publicat** sense cap foto, no: `409` (`PHOTO_REQUIRED`) |
 | `POST /api/seller/products/:id/images` | Puja una foto (`multipart/form-data`, camp `photo`): JPEG, PNG o WebP comprovats pel contingut, 10 MB com a màxim, 10 fotos per producte (`409`) |
-| `DELETE /api/seller/products/:id/images/:imageId` | Esborra la foto i el seu fitxer (`204`) |
+| `DELETE /api/seller/products/:id/images/:imageId` | Esborra la foto i el seu fitxer (`204`). L'última foto d'un producte publicat no es pot esborrar: `409` (`LAST_PHOTO`) |
 | `POST /api/seller/products/:id/publish` | Publica el producte. `403` si el venedor no està verificat; `400` amb `details.missing` si falta nom, categoria, una foto, preu > 0, unitats ≥ 1, pes o mides |
 | `GET /api/products/:id/availability` | `from` i `to` en ISO 8601 amb zona horària (`2030-06-15T10:00:00+02:00`). Retorna `availableUnits`, `totalUnits`, `billableDays`, `totalPrice` (string) i `currency`, i si no n'hi ha cap de lliure, fins a 3 `suggestions` (`[{ from, to, availableUnits }]`) de dates properes. `400` si falta la zona, si `to` ≤ `from` o si és al passat. És informativa: no reserva res |
 | `GET /api/products/:id/availability/calendar` | `month=AAAA-MM`. Retorna `unavailableDays` (`AAAA-MM-DD`, hora de Madrid): dies en què cap unitat queda lliure |
@@ -321,7 +321,7 @@ Respostes JSON en camelCase; les llistes van dins de `data`.
 | `GET /api/delivery-slots` | `postalCode` (5 dígits) i `date` (`AAAA-MM-DD`). Franges de 2 h (08:00–22:00, hora de Madrid) per a la cistella del client, amb `available` (hi ha capacitat a tots els venedors i falten com a mínim 24 h). `400 OUT_OF_COVERAGE` amb `details.sellers` si algun venedor no reparteix al codi postal |
 | `PUT /api/cart/delivery` | Cos `{ street, postalCode, city, accessInstructions?, deliveryStartsAt, pickupStartsAt }`. El lliurament ha d'acabar abans de l'inici de l'esdeveniment i la recollida començar després del final. Tria el vehicle de cada venedor pel pes i el volum i en desa el preu. `GET /api/cart` retorna aleshores `delivery`, `totals.transport` i `readyForPayment` |
 | `GET /api/products/:id` | Fitxa d'un producte: les dades del llistat més `description`, `depositAmount` (string), `insurance` (`null` = sense assegurança), `specs` (objecte) i `images` (`[{ path, altText }]`, ordenades). `400` si l'id no és un UUID, `404` si no existeix |
-| `GET /api/products` | Productes paginats. `categoryId` (UUID separats per comes; inclou les subcategories), `q` (cerca de 2 a 100 caràcters), `page` (≥ 1), `pageSize` (1–100, per defecte 24) |
+| `GET /api/products` | Productes paginats. `categoryId` (UUID separats per comes; inclou les subcategories), `q` (cerca de 2 a 100 caràcters), `page` (≥ 1), `pageSize` (1–100, per defecte 24). Cada producte porta `image` (`{ path, altText }`): la primera foto de la fitxa (menor `sort_order`), que surt a la targeta del catàleg; `null` si no en té i aleshores es veu la il·lustració de la categoria |
 
 **Sprint 2.** Les reserves del client les fan servir diverses històries (fonaments). Totes les rutes `/api/rider` demanen el rol `rider` amb el vehicle (`403` si no en té). Cada història té la seva taula.
 
@@ -341,6 +341,15 @@ Respostes JSON en camelCase; les llistes van dins de `data`.
 | `POST /api/cart/checkout` | Capçalera `Idempotency-Key` obligatòria (8–128 caràcters; repetir-la retorna la mateixa reserva amb `200`). Converteix la cistella en una reserva `pending_payment` i bloqueja les unitats 15 minuts (`holdExpiresAt`). Si el bloqueig caduca sense pagament, les unitats s'alliberen i la reserva torna a ser la cistella (`GET /api/cart` porta `holdExpiredAt`). Revalida productes, preus, dates i franges. `201` amb la reserva; `409 CONFLICT` amb `details.reason` (`UNAVAILABLE` amb `productName`, `CART_CHANGED`, `DELIVERY_MISSING`, `DELIVERY_INVALID`, `DATES_INVALID`, `EMPTY` o `TOO_MANY_PENDING`, màxim 3 reserves pendents) |
 | `POST /api/bookings/:id/cancel` | El client renuncia a una reserva pendent de pagament: s'alliberen les unitats i torna a ser la cistella (`204`). `409` si ja no està pendent |
 
+<!-- US-17 -->
+
+#### Horari d'atenció del venedor (US-17)
+
+| Endpoint | Descripció |
+|---|---|
+| `GET /api/seller/hours` | Rol `seller`. Hores de la setmana en què el venedor **no** atén: `{ blocked: [{ weekday, hour }] }` (`weekday` 1 = dilluns … 7 = diumenge, `hour` 0–23, hora de Madrid) |
+| `PUT /api/seller/hours` | Rol `seller`. Cos `{ blocked: [{ weekday, hour }] }`: substitueix totes les hores bloquejades (com a molt 168; les repetides es treuen). `400` si un dia o una hora no és vàlid. Les franges de lliurament i recollida (`GET /api/delivery-slots`, `PUT /api/cart/delivery`) ja no ofereixen les que toquen una hora bloquejada d'algun venedor de la cistella |
+
 <!-- US-08 -->
 
 #### Pagament i fiança (US-08)
@@ -352,6 +361,15 @@ Respostes JSON en camelCase; les llistes van dins de `data`.
 | `POST /api/payments/webhook` | Avisos de la passarel·la, autenticats per la signatura (`Stripe-Signature`), sense sessió. La reserva només passa a `confirmed` aquí. `400 INVALID_SIGNATURE` si la signatura no és vàlida; els avisos repetits s'ignoren |
 | `POST /api/payments/mock/complete` | Només amb `PAYMENT_PROVIDER=mock`: cos `{ ref, cardNumber }` amb una targeta de prova (`4242 4242 4242 4242` paga, `4000 0000 0000 0002` es rebutja). El servidor signa l'avís i el processa com un webhook; respon `{ result: 'succeeded' | 'failed' }` |
 
+<!-- US-18 -->
+
+#### Dies tancats del venedor (US-18)
+
+| Endpoint | Descripció |
+|---|---|
+| `GET /api/seller/closed-days` | Rol `seller`. Tots els dies tancats (festius, vacances) del venedor: `{ days: ['AAAA-MM-DD', …] }` |
+| `PUT /api/seller/closed-days` | Rol `seller`. Cos `{ days: ['AAAA-MM-DD', …] }`: substitueix els dies tancats d'avui en endavant (els passats no es toquen). `400` si una data no existeix o és d'abans d'avui. Aquells dies cap producte del venedor surt disponible (`/api/products/:id/availability` i el calendari) |
+
 <!-- US-14 -->
 
 #### Acceptació de serveis pel rider (US-14)
@@ -362,6 +380,19 @@ Respostes JSON en camelCase; les llistes van dins de `data`.
 | `POST /api/rider/services/:id/accept` | Assigna el servei al rider de la sessió i el retorna amb `address`, `customer` i `bookingNumber`. `409 CONFLICT` si un altre rider l'ha acceptat abans (`reason: TAKEN`); si ja era seu, el retorna igual. `409` amb `reason` `VEHICLE_TOO_SMALL` o `SCHEDULE_CONFLICT` si el vehicle no hi arriba o té un altre servei a la mateixa hora |
 | `POST /api/admin/riders` | Rol `admin`. Cos `{ email, vehicleType }` (`cargo_bike`, `car`, `van`, `truck`): dona el rol `rider` a un compte actiu i en desa el vehicle (`201`). `404` si el correu no existeix, `409` si ja és rider |
 
+<!-- US-19 -->
+
+#### Avís de reserves al venedor (US-19)
+
+| Endpoint | Descripció |
+|---|---|
+| `GET /api/seller/bookings` | Rol `seller`. Reserves confirmades o finalitzades amb material del venedor (només les seves línies) i la seva resposta (`response`: `null`, `{ decision: 'accepted' }` o `{ decision: 'rejected', reason }`) |
+| `GET /api/seller/bookings/:id` | Rol `seller`. Una d'aquestes reserves; `404` si no té material seu |
+| `POST /api/seller/bookings/:id/accept` | Rol `seller`. El venedor accepta la reserva (ja té el material preparat). `409` si ja hi havia respost (`ALREADY_RESPONDED`) o la reserva ja no està confirmada (`NOT_CONFIRMED`) |
+| `POST /api/seller/bookings/:id/reject` | Rol `seller`. Cos `{ reason }` (5–1000 caràcters): el venedor cancel·la la seva part i el client rep un avís amb el motiu |
+
+Quan una reserva es confirma (fet `bookingConfirmed`), cada venedor amb compte rep un avís a la campaneta (`kind: new_booking`) amb el seu material i l'enllaç `/vendedor/reservas/:id`.
+
 <!-- US-15 -->
 
 #### Llista de serveis del rider (US-15)
@@ -369,6 +400,14 @@ Respostes JSON en camelCase; les llistes van dins de `data`.
 | Endpoint | Descripció |
 |---|---|
 | `GET /api/rider/services` | Serveis assignats al rider de la sessió. Amb `date=AAAA-MM-DD` (hora de Madrid), els d'aquell dia en qualsevol estat; sense, els propers actius. Cada servei porta `status`, `timeWindow`, `address`, `customer`, `items`, `bookingNumber` i `changedSinceAssigned` (la franja, l'estat o el vehicle han canviat després d'acceptar-lo) |
+
+<!-- US-20 -->
+
+#### Perfil públic de l'empresa (US-20)
+
+| Endpoint | Descripció |
+|---|---|
+| `GET /api/sellers/:id` | Públic. Perfil de l'empresa arrendadora: `{ id, legalName, city, description, rating, productCount, products }`. `rating` (`{ average, count }`) és la mitjana de **totes** les valoracions visibles dels seus productes (un decimal, `null` sense valoracions); `products`, els publicats amb la seva valoració. `404` si no existeix |
 
 <!-- US-09 -->
 
@@ -380,6 +419,15 @@ Respostes JSON en camelCase; les llistes van dins de `data`.
 | `POST /api/rider/services/:id/start` | El rider inicia un servei seu (`assigned` → `in_transit`) i el retorna. `409 INVALID_TRANSITION` si no està assignat; una recollida no pot començar abans que el lliurament del mateix venedor estigui fet (`DELIVERY_NOT_DONE`). `404` si no és seu |
 | `GET /api/notifications` | Avisos de l'usuari de la sessió (els 20 més recents): `data` (`[{ id, kind, title, body, link, createdAt, readAt }]`) i `unreadCount`. El client rep un avís quan un lliurament o una recollida seva canvia d'estat. `401` sense sessió |
 | `POST /api/notifications/:id/read` · `POST /api/notifications/read-all` | Marca un avís (o tots) com a llegits (`204`). `404` si l'avís és d'un altre usuari |
+
+<!-- US-21 -->
+
+#### Contactar el client des del servei (US-21)
+
+| Endpoint | Descripció |
+|---|---|
+| `PUT /api/cart/delivery` | Ara també accepta `contactPhone` (opcional, de 9 a 15 xifres amb `+` opcional; s'hi treuen espais, guions i parèntesis) |
+| `GET /api/rider/services/:id/contact` | Rider del servei. Contacte del client per trucar-lo o enviar-li un missatge: `{ serviceId, status, customer: { fullName }, phone }` (`phone` pot ser `null`). `404` si el servei no és seu, `409` (`NOT_ACTIVE`) si no està assignat ni en curs |
 
 <!-- US-11 -->
 
@@ -396,6 +444,16 @@ Respostes JSON en camelCase; les llistes van dins de `data`.
 | `GET /api/admin/incidents` | Rol `admin`. Incidències (les obertes primer; filtre `status=open\|resolved`) amb la reserva, el tipus de servei i el venedor |
 | `POST /api/admin/incidents/:id/resolve` | Rol `admin`. Cos `{ note }`. Resol la incidència; si la reserva ja s'ha completat i no en queda cap d'oberta, s'allibera la fiança. `409` si ja estava resolta |
 
+<!-- US-22 -->
+
+#### Assignació de serveis als repartidors (US-22)
+
+| Endpoint | Descripció |
+|---|---|
+| `GET /api/admin/services` | Rol `admin`. Serveis de reserves confirmades que encara no s'han acabat, per ordre d'hora, amb el repartidor (`rider: null` si no en tenen) |
+| `GET /api/admin/services/:id/riders` | Rol `admin`. `{ service, riders }`: tots els repartidors actius amb `free` (no tenen cap altre servei a aquella hora), `fitsVehicle` i `current`; primer els lliures |
+| `PUT /api/admin/services/:id/rider` | Rol `admin`. Cos `{ riderId }`: assigna (o reassigna) el servei i avisa el repartidor. `409` si el servei ja no es pot assignar (`NOT_ASSIGNABLE`), el vehicle no hi arriba (`VEHICLE_TOO_SMALL`) o el repartidor ja té un altre servei (`SCHEDULE_CONFLICT`) |
+
 <!-- US-16 -->
 
 #### Seguiment en un mapa (US-16)
@@ -404,6 +462,14 @@ Respostes JSON en camelCase; les llistes van dins de `data`.
 |---|---|
 | `GET /api/bookings/:id/locations` | Lliuraments **en curs** de la reserva del client amb l'última posició del rider: `[{ serviceId, seller, timeWindow, location }]`, amb `location` `{ latitude, longitude, accuracy, recordedAt, stale }` (`stale`: fa més de 2 minuts) o `null` si encara no n'ha enviat cap. Quan el lliurament acaba, deixa de sortir i la posició s'esborra. `403` si la reserva és d'un altre client |
 | `POST /api/rider/services/:id/location` | Cos `{ latitude, longitude, accuracy? }` (graus i metres). El rider comparteix la seva posició durant un **lliurament en curs** seu (`204`); es guarda només l'última, amb 6 decimals. `409` si no és un lliurament (`NOT_A_DELIVERY`) o no està en curs (`NOT_IN_TRANSIT`), `429` si s'envia més d'una vegada cada 5 s |
+
+<!-- US-23 -->
+
+#### Panell d'incidències (US-23)
+
+| Endpoint | Descripció |
+|---|---|
+| `GET /api/admin/incident-panel` | Rol `admin`. Incidències **obertes** ordenades per urgència (`high`: material danyat o que falta; `medium`: client absent; `low`: la resta) i, dins de cada nivell, de la més antiga a la més nova. Per resoldre-les, `POST /api/admin/incidents/:id/resolve` (US-11) |
 
 <!-- US-04 -->
 
@@ -416,6 +482,15 @@ Respostes JSON en camelCase; les llistes van dins de `data`.
 | `GET /api/products/:id/reviews/eligibility` | Si l'usuari de la sessió pot valorar el producte: `{ canReview, reason, reviewAgainLater, bookings }`, amb `bookings` les reserves finalitzades amb el producte encara sense valorar (una valoració per reserva) i `reason` si no pot: `LOGIN`, `NOT_RENTED`, `ALREADY_REVIEWED` (ja l'ha valorat; `reviewAgainLater` és `true` si té una altra reserva en curs amb el producte) o `NOT_FINISHED` |
 | `POST /api/products/:id/reviews` | Cos `{ bookingId, rating, comment? }` (1–5, comentari de fins a 1.000 caràcters). Només un client amb una reserva **finalitzada** (material recollit) que contenia el producte. `401` sense sessió, `403` si aquella reserva no és seva o no té el producte (`NOT_RENTED`) o encara no ha acabat (`NOT_FINISHED`), `409` si ja l'ha valorat amb aquella reserva |
 | `POST /api/admin/reviews/:id/hide` | Rol `admin`. Oculta una valoració ofensiva o inadequada (`204`): deixa de sortir a la llista i de comptar a la mitjana. `404` si no existeix |
+
+<!-- US-24 -->
+
+#### Alta de repartidors des del panell (US-24)
+
+| Endpoint | Descripció |
+|---|---|
+| `GET /api/admin/riders` | Rol `admin`. Tots els repartidors amb el vehicle i la fitxa (`drivingLicense`, `weeklyHours`), per ordre alfabètic |
+| `POST /api/admin/riders/onboarding` | Rol `admin`. Cos `{ fullName, email, nationalId, drivingLicense, address, weeklyHours, vehicleType, comments? }`: converteix el compte verificat `email` en repartidor i en desa la fitxa. `400 MISSING_FIELDS` amb `details.fields` si falta algun camp obligatori, `400` si el DNI/NIE no és vàlid, `404` si no hi ha cap compte amb el correu, `409` si ja és repartidor o el DNI/NIE ja és d'un altre |
 
 <!-- fi de les zones -->
 
@@ -549,6 +624,14 @@ erDiagram
 |---|---|---|
 | `events` (010), `event_item_units` (010) | `hold_expired_at`, `checkout_key` · `EXCLUDE` | En confirmar la cistella, l'esdeveniment passa a `pending_payment` i bloqueja unitats fins a `hold_expires_at` (15 min). `EXCLUDE USING gist (unit_id WITH =, reserved_period WITH &&) WHERE (is_active)` impedeix la doble reserva (SQLSTATE `23P01`). `checkout_key` és únic per client (idempotència). |
 
+<!-- US-17 -->
+
+#### Horari d'atenció del venedor (US-17)
+
+| Taula | Camps | Regles |
+|---|---|---|
+| `seller_blocked_hours` | `seller_id`, `weekday`, `hour` | Hora bloquejada de l'horari setmanal del venedor (1–7, 0–23, hora de Madrid). Una franja de 2 h no es pot triar si algun venedor de la cistella en té bloquejada alguna de les dues hores. |
+
 <!-- US-08 -->
 
 #### Pagament i fiança (US-08)
@@ -559,6 +642,14 @@ erDiagram
 | `deposit_holds` | `event_id`, `amount`, `currency`, `status`, `scheduled_for`, `provider_ref`, `held_at`, `released_at` | Retenció de la fiança (una per reserva): `scheduled` (es farà 7 dies abans del lliurament), `held`, `released` o `failed`. |
 | `payment_webhook_events` | `provider`, `event_ref` | Avisos de la passarel·la ja processats (idempotència del webhook). |
 
+<!-- US-18 -->
+
+#### Dies tancats del venedor (US-18)
+
+| Taula | Camps | Regles |
+|---|---|---|
+| `seller_closed_days` | `seller_id`, `day` | Dia (hora de Madrid) en què el venedor no treballa. Un lloguer que el toca no té cap unitat lliure dels seus productes. |
+
 <!-- US-14 -->
 
 #### Acceptació de serveis pel rider (US-14)
@@ -566,6 +657,14 @@ erDiagram
 | Taula | Camps | Regles |
 |---|---|---|
 | `deliveries` (012) | `EXCLUDE` | `EXCLUDE USING gist (rider_id WITH =, time_window WITH &&)` impedeix que un rider tingui dos serveis actius que se solapin. Índex dels serveis pendents per data. |
+
+<!-- US-19 -->
+
+#### Avís de reserves al venedor (US-19)
+
+| Taula | Camps | Regles |
+|---|---|---|
+| `seller_booking_responses` | `event_id`, `seller_id`, `decision`, `reason`, `responded_by`, `responded_at` | Resposta del venedor a una reserva nova: `accepted` o `rejected` (amb motiu obligatori). Una per venedor i reserva. |
 
 <!-- US-15 -->
 
@@ -575,6 +674,14 @@ erDiagram
 |---|---|---|
 | `deliveries` (013) | índex | Índex `(rider_id, lower(time_window))` per a la llista del rider. |
 
+<!-- US-20 -->
+
+#### Perfil públic de l'empresa (US-20)
+
+| Taula | Camps | Regles |
+|---|---|---|
+| `sellers` (+ `description`) i vista `seller_ratings` | `description`; `seller_id`, `average`, `count` | Presentació pública de l'empresa (fins a 2.000 caràcters) i la seva valoració: mitjana de les valoracions visibles de tots els seus productes. |
+
 <!-- US-09 -->
 
 #### Seguiment de la comanda (US-09)
@@ -582,6 +689,14 @@ erDiagram
 | Taula | Camps | Regles |
 |---|---|---|
 | `delivery_status_history` | `delivery_id`, `status`, `changed_at` | Cada canvi d'estat d'un servei, escrit per un trigger (no se'n pot saltar cap). Les transicions permeses es validen a l'API. |
+
+<!-- US-21 -->
+
+#### Contactar el client des del servei (US-21)
+
+| Taula | Camps | Regles |
+|---|---|---|
+| `addresses` (+ `contact_phone`) | `contact_phone` | Telèfon de contacte del lliurament (opcional, `^\+?[0-9]{9,15}$`). Només el veu el rider que té el servei assignat. |
 
 <!-- US-11 -->
 
@@ -593,6 +708,14 @@ erDiagram
 | `delivery_proofs`, `proof_items` | `delivery_id`, `rider_id`, `completed_at` · `event_item_id`, `condition`, `note` | Prova d'un servei completat i checklist de cada línia (`correct`, `damaged`, `incomplete`; si no és correcte, cal una nota). |
 | `incidents` | `delivery_id`, `kind`, `description`, `photo_id`, `status`, `resolved_at`, `resolved_by` | Incidències d'un servei (`damaged`, `missing`, `customer_absent`, `other`). Mentre n'hi ha cap d'oberta, la fiança de la reserva no s'allibera. |
 
+<!-- US-22 -->
+
+#### Assignació de serveis als repartidors (US-22)
+
+| Taula | Camps | Regles |
+|---|---|---|
+| `service_assignments` | `delivery_id`, `rider_id`, `previous_rider_id`, `assigned_by`, `assigned_at` | Registre de cada assignació o reassignació feta pel responsable d'operacions. |
+
 <!-- US-16 -->
 
 #### Seguiment en un mapa (US-16)
@@ -601,6 +724,14 @@ erDiagram
 |---|---|---|
 | `rider_locations` | `delivery_id`, `rider_id`, `latitude`, `longitude`, `accuracy_m`, `recorded_at` | Última posició del rider d'un **lliurament en curs** (una fila per lliurament, sense historial). Un trigger només l'accepta del rider assignat i amb el lliurament `in_transit`, i un altre l'esborra quan el lliurament canvia d'estat (RGPD). |
 
+<!-- US-23 -->
+
+#### Panell d'incidències (US-23)
+
+| Taula | Camps | Regles |
+|---|---|---|
+| `incidents` (+ `urgency`) | `urgency` | Columna calculada (`GENERATED ALWAYS`) a partir del tipus: 3 (danyat, falta), 2 (client absent), 1 (altres). Índex per a les obertes per urgència. |
+
 <!-- US-04 -->
 
 #### Valoracions de productes (US-04)
@@ -608,6 +739,14 @@ erDiagram
 | Taula | Camps | Regles |
 |---|---|---|
 | `reviews` | `product_id`, `event_id`, `customer_id`, `rating`, `comment`, `hidden`, `hidden_at`, `hidden_by` | Valoració (1–5, comentari opcional de fins a 1.000 caràcters) d'un producte per part del client d'una reserva **finalitzada** que el contenia (ho comprova un trigger). Una per client, producte i reserva. Les ocultes per l'administrador no es mostren ni compten a la mitjana. |
+
+<!-- US-24 -->
+
+#### Alta de repartidors des del panell (US-24)
+
+| Taula | Camps | Regles |
+|---|---|---|
+| `rider_details` | `user_id`, `full_name`, `national_id`, `driving_license`, `address`, `weekly_hours`, `comments`, `created_by` | Fitxa del repartidor (dades de la contractació). DNI o NIE únic i amb format, carnet conegut i jornada d'1 a 60 h setmanals. Només la veuen els administradors. |
 
 <!-- fi de les zones -->
 
@@ -618,6 +757,11 @@ Decisions comunes:
 - Les claus foranes són `ON DELETE RESTRICT`: no es pot esborrar una categoria o un venedor
   que encara té productes (ni una categoria amb subcategories).
 - Els textos obligatoris no poden ser buits (`CHECK (btrim(...) <> '')`).
+- Els noms que es mostren ordenats (`products.name`, `categories.name`, `sellers.legal_name`,
+  `users.full_name` i `rider_details.full_name`) fan servir la intercalació ICU `es-x-icu` (026, #242):
+  ordenen en castellà («altavoz > Árbol > Máquina > Mesa > Ñandú > Zeta») a qualsevol imatge de
+  PostgreSQL. Amb la de `postgres:16-alpine`, `en_US.utf8` ordenaria per bytes. Les columnes de text
+  noves que es mostrin ordenades han de portar `COLLATE "es-x-icu"`.
 - Hi ha índexs a `categories.parent_id`, `products.category_id` i `products.seller_id`.
 - Filtrar per una categoria pare inclou els productes de les seves subcategories (consulta
   recursiva; vegeu [`db/queries/examples.sql`](db/queries/examples.sql)).
@@ -627,6 +771,10 @@ Decisions comunes:
 [`db/seeds/001_catalog.sql`](db/seeds/001_catalog.sql) carrega **2 venedors, 14 categories
 (4 arrels i 10 subcategories) i 15 productes**. Els IDs són fixos i llegibles
 (`a…` venedors, `c…` categories, `d…` productes) per poder-los referenciar als tests.
+
+Tots els productes tenen com a mínim una foto: les de [`002_product_details.sql`](db/seeds/002_product_details.sql) i,
+per a la resta, [`019_product_photos.sql`](db/seeds/019_product_photos.sql). Són il·lustracions SVG de
+`bloop4-frontend/public/images/products/`; la primera de cada producte surt a la seva targeta del catàleg.
 
 [`db/seeds/007_riders.sql`](db/seeds/007_riders.sql) afegeix 2 riders: `rider@example.com` (furgoneta) i
 `rider2@example.com` (bicicleta de càrrega), amb la mateixa contrasenya de desenvolupament que la resta.

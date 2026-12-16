@@ -17,25 +17,41 @@ import { createImageStore } from './uploads/images.js';
 // Sprint 2: cada història importa el que crea dins de la seva zona (vegeu CONTRIBUTING.md).
 // ── US-12 ──
 import { createCheckoutRepository } from './repositories/checkoutRepository.js';
+// ── US-17 ──
+import { createSellerHoursRepository } from './repositories/sellerHoursRepository.js';
 // ── US-08 ──
 import { createBookingService } from './bookings/service.js';
 import { createPaymentGateway } from './payments/gateway.js';
 import { createPaymentService } from './payments/service.js';
 import { createPaymentRepository } from './repositories/paymentRepository.js';
+// ── US-18 ──
+import { createClosedDaysRepository } from './repositories/closedDaysRepository.js';
 // ── US-14 ──
 import { createAcceptanceRepository } from './repositories/acceptanceRepository.js';
+// ── US-19 ──
+import { createSellerBookingRepository } from './repositories/sellerBookingRepository.js';
 // ── US-15 ──
 import { createRiderScheduleRepository } from './repositories/riderScheduleRepository.js';
+// ── US-20 ──
+import { createSellerProfileRepository } from './repositories/sellerProfileRepository.js';
 // ── US-09 ──
 import { createTrackingRepository } from './repositories/trackingRepository.js';
+// ── US-21 ──
+import { createRiderContactRepository } from './repositories/riderContactRepository.js';
 // ── US-11 ──
 import { createProofStore } from './uploads/proofs.js';
 import { createProofRepository } from './repositories/proofRepository.js';
 import { createIncidentRepository } from './repositories/incidentRepository.js';
+// ── US-22 ──
+import { createServiceAssignmentRepository } from './repositories/serviceAssignmentRepository.js';
 // ── US-16 ──
 import { createLocationRepository } from './repositories/locationRepository.js';
+// ── US-23 ──
+import { createIncidentPanelRepository } from './repositories/incidentPanelRepository.js';
 // ── US-04 ──
 import { createReviewRepository } from './repositories/reviewRepository.js';
+// ── US-24 ──
+import { createRiderOnboardingRepository } from './repositories/riderOnboardingRepository.js';
 // ── fi de les zones ──
 
 const port = Number(process.env.PORT ?? 3000);
@@ -58,6 +74,9 @@ const startupNotes = [];
 deps.checkoutRepository = createCheckoutRepository(pool);
 // Els bloquejos de reserves que han caducat sense pagament tornen a ser la cistella.
 periodicTasks.push(() => deps.checkoutRepository.releaseExpiredHolds());
+// ── US-17 ──
+// Hores de la setmana en què el venedor no atén: les franges de lliurament les tenen en compte.
+deps.sellerHoursRepository = createSellerHoursRepository(pool);
 // ── US-08 ──
 // PAYMENT_PROVIDER: stripe (necessita STRIPE_SECRET_KEY i STRIPE_WEBHOOK_SECRET) o mock.
 deps.paymentGateway = createPaymentGateway({ appUrl });
@@ -74,21 +93,36 @@ startupNotes.push(`pagos: ${deps.paymentGateway.name}`);
 // de fiança que s'havien deixat programades per a 7 dies abans del lliurament.
 periodicTasks.push(() => deps.paymentService.closeStalePayments());
 periodicTasks.push(() => deps.paymentService.processDueDeposits());
+// ── US-18 ──
+// Festius i vacances del venedor: la disponibilitat dels productes els té en compte.
+deps.closedDaysRepository = createClosedDaysRepository(pool);
 // ── US-14 ──
 deps.acceptanceRepository = createAcceptanceRepository(pool);
+// ── US-19 ──
+deps.sellerBookingRepository = createSellerBookingRepository(pool);
 // ── US-15 ──
 deps.riderScheduleRepository = createRiderScheduleRepository(pool);
+// ── US-20 ──
+deps.sellerProfileRepository = createSellerProfileRepository(pool);
 // ── US-09 ──
 deps.trackingRepository = createTrackingRepository(pool);
+// ── US-21 ──
+deps.riderContactRepository = createRiderContactRepository(pool);
 // ── US-11 ──
 deps.proofRepository = createProofRepository(pool);
 // Fotos de les proves de lliurament: privades, fora de UPLOAD_DIR.
 deps.proofStore = createProofStore(path.resolve(process.env.PROOF_DIR ?? 'proofs'));
 deps.incidentRepository = createIncidentRepository(pool);
+// ── US-22 ──
+deps.serviceAssignmentRepository = createServiceAssignmentRepository(pool);
 // ── US-16 ──
 deps.locationRepository = createLocationRepository(pool);
+// ── US-23 ──
+deps.incidentPanelRepository = createIncidentPanelRepository(pool);
 // ── US-04 ──
 deps.reviewRepository = createReviewRepository(pool);
+// ── US-24 ──
+deps.riderOnboardingRepository = createRiderOnboardingRepository(pool);
 // ── fi de les zones ──
 
 const app = createApp({

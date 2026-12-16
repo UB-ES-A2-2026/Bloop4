@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import ProductVisual from './ProductVisual';
+import ProductImage from './ProductImage';
 import { formatPrice } from '../lib/format';
 
 export default function ProductCard({ product }) {
@@ -15,7 +15,8 @@ export default function ProductCard({ product }) {
       state={{ catalogSearch: location.search, categoryId: product.category.id }}
     >
       <div className="card">
-        <ProductVisual product={product} />
+        {/* La primera foto de la fitxa; decorativa (alt buit): el nom de l'enllaç ja és el text de la targeta. */}
+        <ProductImage product={product} image={product.image} alt="" width={400} height={320} />
         <div className="card__body">
           <h3 className="card__name">{product.name}</h3>
           <p className="card__vendor">

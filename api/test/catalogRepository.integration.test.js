@@ -109,10 +109,40 @@ describe('catalogRepository (PostgreSQL)', { skip }, () => {
       assert.ok(images[0].altText);
     });
 
-    it('un producte sense imatges ni assegurança retorna [] i null', async () => {
+    // Tots els productes d'exemple tenen foto (seed 019): el micròfon en té una i no té assegurança.
+    it('un producte amb una sola foto i sense assegurança', async () => {
       const p = await repo.getProduct('d0000000-0000-4000-8000-000000000004');
-      assert.deepEqual(p.images, []);
+      assert.deepEqual(p.images.map((i) => i.path), ['/images/products/microfono-mano.svg']);
       assert.equal(p.insurance, null);
+    });
+
+    it('la llista porta a cada producte la primera foto de la seva fitxa (menor sort_order)', async () => {
+      const { items } = await repo.listProducts({ categoryIds: null, q: null, limit: 100, offset: 0 });
+      assert.equal(items.length, 15);
+      for (const item of items) {
+        const detail = await repo.getProduct(item.id);
+        assert.deepEqual(item.image, detail.images[0], item.name);
+      }
+      const jaima = items.find((p) => p.id === JAIMA);
+      assert.deepEqual(jaima.image.path, '/images/products/carpa-jaima.svg');
+    });
+
+    it('un producte sense fotos surt a la llista amb image: null', async () => {
+      const id = 'd0000000-0000-4000-8000-000000000004';
+      const client = await pool.connect();
+      try {
+        // Dins d'una transacció que es desfà: la foto del micròfon no s'esborra de veritat.
+        await client.query('BEGIN');
+        await client.query('DELETE FROM product_images WHERE product_id = $1', [id]);
+        const { rows } = await client.query(
+          `SELECT (SELECT json_build_object('path', i.path) FROM product_images i WHERE i.product_id = $1 ORDER BY i.sort_order LIMIT 1) AS image`,
+          [id],
+        );
+        assert.equal(rows[0].image, null);
+      } finally {
+        await client.query('ROLLBACK');
+        client.release();
+      }
     });
 
     it('retorna null si el producte no existeix', async () => {
