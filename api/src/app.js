@@ -28,14 +28,20 @@ import { adminRidersRouter, riderAcceptanceRouter } from './routes/riderAcceptan
 import { notifySellersInApp, sellerBookingsRouter } from './routes/sellerBookings.js';
 // ── US-15 ──
 import { riderScheduleRouter } from './routes/riderSchedule.js';
+// ── US-20 ──
+import { sellerProfilesRouter } from './routes/sellerProfiles.js';
 // ── US-09 ──
 import { bookingTrackingRouter, riderTrackingRouter } from './routes/tracking.js';
 import { notificationsRouter } from './routes/notifications.js';
 import { createServiceNotifier } from './tracking/notifier.js';
+// ── US-21 ──
+import { riderContactRouter } from './routes/riderContact.js';
 // ── US-11 ──
 import { proofsRouter, riderProofsRouter, sellerServicesRouter } from './routes/proofs.js';
 import { adminIncidentsRouter } from './routes/proofs.js';
 import { createIncidentService } from './proofs/incidents.js';
+// ── US-22 ──
+import { adminServicesRouter } from './routes/adminServices.js';
 // ── US-16 ──
 import { riderLocationRouter } from './routes/locations.js';
 import { bookingLocationsRouter } from './routes/locations.js';
@@ -223,6 +229,10 @@ function mountSprint2(app, ctx) {
   if (ctx.riderScheduleRepository && ctx.riderRepository) {
     app.use('/api/rider', riderScheduleRouter({ riderScheduleRepository: ctx.riderScheduleRepository }));
   }
+  // ── US-20 ──
+  if (ctx.sellerProfileRepository) {
+    app.use('/api', sellerProfilesRouter({ sellerProfileRepository: ctx.sellerProfileRepository }));
+  }
   // ── US-09 ──
   if (ctx.notificationRepository) {
     app.use('/api/notifications', notificationsRouter({ notificationRepository: ctx.notificationRepository }));
@@ -235,6 +245,10 @@ function mountSprint2(app, ctx) {
     }
     if (riderRepository) app.use('/api/rider', riderTrackingRouter({ trackingRepository, riderRepository, hooks }));
     if (ownBooking) app.use('/api', bookingTrackingRouter({ trackingRepository, ownBooking }));
+  }
+  // ── US-21 ──
+  if (ctx.riderContactRepository && ctx.riderRepository) {
+    app.use('/api/rider', riderContactRouter({ riderContactRepository: ctx.riderContactRepository }));
   }
   // ── US-11 ──
   if (ctx.proofRepository) {
@@ -254,6 +268,11 @@ function mountSprint2(app, ctx) {
     if (incidentService) app.use('/api/admin', adminIncidentsRouter({ incidentRepository, incidentService }));
     app.use('/api/seller', sellerServicesRouter({ proofRepository }));
     app.use('/api', proofsRouter({ proofRepository, proofStore }));
+  }
+  // ── US-22 ──
+  if (ctx.serviceAssignmentRepository) {
+    const { serviceAssignmentRepository, notificationRepository, logger } = ctx;
+    app.use('/api/admin', adminServicesRouter({ serviceAssignmentRepository, notificationRepository, logger }));
   }
   // ── US-16 ──
   if (ctx.locationRepository) {

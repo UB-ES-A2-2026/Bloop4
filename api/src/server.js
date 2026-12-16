@@ -32,12 +32,18 @@ import { createAcceptanceRepository } from './repositories/acceptanceRepository.
 import { createSellerBookingRepository } from './repositories/sellerBookingRepository.js';
 // ── US-15 ──
 import { createRiderScheduleRepository } from './repositories/riderScheduleRepository.js';
+// ── US-20 ──
+import { createSellerProfileRepository } from './repositories/sellerProfileRepository.js';
 // ── US-09 ──
 import { createTrackingRepository } from './repositories/trackingRepository.js';
+// ── US-21 ──
+import { createRiderContactRepository } from './repositories/riderContactRepository.js';
 // ── US-11 ──
 import { createProofStore } from './uploads/proofs.js';
 import { createProofRepository } from './repositories/proofRepository.js';
 import { createIncidentRepository } from './repositories/incidentRepository.js';
+// ── US-22 ──
+import { createServiceAssignmentRepository } from './repositories/serviceAssignmentRepository.js';
 // ── US-16 ──
 import { createLocationRepository } from './repositories/locationRepository.js';
 // ── US-23 ──
@@ -94,13 +100,19 @@ deps.acceptanceRepository = createAcceptanceRepository(pool);
 deps.sellerBookingRepository = createSellerBookingRepository(pool);
 // ── US-15 ──
 deps.riderScheduleRepository = createRiderScheduleRepository(pool);
+// ── US-20 ──
+deps.sellerProfileRepository = createSellerProfileRepository(pool);
 // ── US-09 ──
 deps.trackingRepository = createTrackingRepository(pool);
+// ── US-21 ──
+deps.riderContactRepository = createRiderContactRepository(pool);
 // ── US-11 ──
 deps.proofRepository = createProofRepository(pool);
 // Fotos de les proves de lliurament: privades, fora de UPLOAD_DIR.
 deps.proofStore = createProofStore(path.resolve(process.env.PROOF_DIR ?? 'proofs'));
 deps.incidentRepository = createIncidentRepository(pool);
+// ── US-22 ──
+deps.serviceAssignmentRepository = createServiceAssignmentRepository(pool);
 // ── US-16 ──
 deps.locationRepository = createLocationRepository(pool);
 // ── US-23 ──

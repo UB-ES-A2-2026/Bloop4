@@ -401,6 +401,14 @@ Quan una reserva es confirma (fet `bookingConfirmed`), cada venedor amb compte r
 |---|---|
 | `GET /api/rider/services` | Serveis assignats al rider de la sessió. Amb `date=AAAA-MM-DD` (hora de Madrid), els d'aquell dia en qualsevol estat; sense, els propers actius. Cada servei porta `status`, `timeWindow`, `address`, `customer`, `items`, `bookingNumber` i `changedSinceAssigned` (la franja, l'estat o el vehicle han canviat després d'acceptar-lo) |
 
+<!-- US-20 -->
+
+#### Perfil públic de l'empresa (US-20)
+
+| Endpoint | Descripció |
+|---|---|
+| `GET /api/sellers/:id` | Públic. Perfil de l'empresa arrendadora: `{ id, legalName, city, description, rating, productCount, products }`. `rating` (`{ average, count }`) és la mitjana de **totes** les valoracions visibles dels seus productes (un decimal, `null` sense valoracions); `products`, els publicats amb la seva valoració. `404` si no existeix |
+
 <!-- US-09 -->
 
 #### Seguiment de la comanda (US-09)
@@ -411,6 +419,15 @@ Quan una reserva es confirma (fet `bookingConfirmed`), cada venedor amb compte r
 | `POST /api/rider/services/:id/start` | El rider inicia un servei seu (`assigned` → `in_transit`) i el retorna. `409 INVALID_TRANSITION` si no està assignat; una recollida no pot començar abans que el lliurament del mateix venedor estigui fet (`DELIVERY_NOT_DONE`). `404` si no és seu |
 | `GET /api/notifications` | Avisos de l'usuari de la sessió (els 20 més recents): `data` (`[{ id, kind, title, body, link, createdAt, readAt }]`) i `unreadCount`. El client rep un avís quan un lliurament o una recollida seva canvia d'estat. `401` sense sessió |
 | `POST /api/notifications/:id/read` · `POST /api/notifications/read-all` | Marca un avís (o tots) com a llegits (`204`). `404` si l'avís és d'un altre usuari |
+
+<!-- US-21 -->
+
+#### Contactar el client des del servei (US-21)
+
+| Endpoint | Descripció |
+|---|---|
+| `PUT /api/cart/delivery` | Ara també accepta `contactPhone` (opcional, de 9 a 15 xifres amb `+` opcional; s'hi treuen espais, guions i parèntesis) |
+| `GET /api/rider/services/:id/contact` | Rider del servei. Contacte del client per trucar-lo o enviar-li un missatge: `{ serviceId, status, customer: { fullName }, phone }` (`phone` pot ser `null`). `404` si el servei no és seu, `409` (`NOT_ACTIVE`) si no està assignat ni en curs |
 
 <!-- US-11 -->
 
@@ -426,6 +443,16 @@ Quan una reserva es confirma (fet `bookingConfirmed`), cada venedor amb compte r
 | `GET /api/seller/services` | Rol `seller`: els serveis del venedor (`id`, `type`, `status`, `timeWindow`, `bookingNumber`, `hasProof`, `openIncidents`), per consultar-ne les proves |
 | `GET /api/admin/incidents` | Rol `admin`. Incidències (les obertes primer; filtre `status=open\|resolved`) amb la reserva, el tipus de servei i el venedor |
 | `POST /api/admin/incidents/:id/resolve` | Rol `admin`. Cos `{ note }`. Resol la incidència; si la reserva ja s'ha completat i no en queda cap d'oberta, s'allibera la fiança. `409` si ja estava resolta |
+
+<!-- US-22 -->
+
+#### Assignació de serveis als repartidors (US-22)
+
+| Endpoint | Descripció |
+|---|---|
+| `GET /api/admin/services` | Rol `admin`. Serveis de reserves confirmades que encara no s'han acabat, per ordre d'hora, amb el repartidor (`rider: null` si no en tenen) |
+| `GET /api/admin/services/:id/riders` | Rol `admin`. `{ service, riders }`: tots els repartidors actius amb `free` (no tenen cap altre servei a aquella hora), `fitsVehicle` i `current`; primer els lliures |
+| `PUT /api/admin/services/:id/rider` | Rol `admin`. Cos `{ riderId }`: assigna (o reassigna) el servei i avisa el repartidor. `409` si el servei ja no es pot assignar (`NOT_ASSIGNABLE`), el vehicle no hi arriba (`VEHICLE_TOO_SMALL`) o el repartidor ja té un altre servei (`SCHEDULE_CONFLICT`) |
 
 <!-- US-16 -->
 
@@ -638,6 +665,14 @@ erDiagram
 |---|---|---|
 | `deliveries` (013) | índex | Índex `(rider_id, lower(time_window))` per a la llista del rider. |
 
+<!-- US-20 -->
+
+#### Perfil públic de l'empresa (US-20)
+
+| Taula | Camps | Regles |
+|---|---|---|
+| `sellers` (+ `description`) i vista `seller_ratings` | `description`; `seller_id`, `average`, `count` | Presentació pública de l'empresa (fins a 2.000 caràcters) i la seva valoració: mitjana de les valoracions visibles de tots els seus productes. |
+
 <!-- US-09 -->
 
 #### Seguiment de la comanda (US-09)
@@ -645,6 +680,14 @@ erDiagram
 | Taula | Camps | Regles |
 |---|---|---|
 | `delivery_status_history` | `delivery_id`, `status`, `changed_at` | Cada canvi d'estat d'un servei, escrit per un trigger (no se'n pot saltar cap). Les transicions permeses es validen a l'API. |
+
+<!-- US-21 -->
+
+#### Contactar el client des del servei (US-21)
+
+| Taula | Camps | Regles |
+|---|---|---|
+| `addresses` (+ `contact_phone`) | `contact_phone` | Telèfon de contacte del lliurament (opcional, `^\+?[0-9]{9,15}$`). Només el veu el rider que té el servei assignat. |
 
 <!-- US-11 -->
 
@@ -655,6 +698,14 @@ erDiagram
 | `proof_photos` | `delivery_id`, `event_item_id`, `path`, `content_type` | Fotos de les proves (US-11), en un directori privat (`PROOF_DIR`), no a `/uploads/`. Un trigger comprova que la línia és del mateix servei. |
 | `delivery_proofs`, `proof_items` | `delivery_id`, `rider_id`, `completed_at` · `event_item_id`, `condition`, `note` | Prova d'un servei completat i checklist de cada línia (`correct`, `damaged`, `incomplete`; si no és correcte, cal una nota). |
 | `incidents` | `delivery_id`, `kind`, `description`, `photo_id`, `status`, `resolved_at`, `resolved_by` | Incidències d'un servei (`damaged`, `missing`, `customer_absent`, `other`). Mentre n'hi ha cap d'oberta, la fiança de la reserva no s'allibera. |
+
+<!-- US-22 -->
+
+#### Assignació de serveis als repartidors (US-22)
+
+| Taula | Camps | Regles |
+|---|---|---|
+| `service_assignments` | `delivery_id`, `rider_id`, `previous_rider_id`, `assigned_by`, `assigned_at` | Registre de cada assignació o reassignació feta pel responsable d'operacions. |
 
 <!-- US-16 -->
 
