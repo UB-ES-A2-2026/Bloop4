@@ -32,6 +32,8 @@ export default function SellerHome() {
           {/* ── US-17 ── */}
           <Link className="btn-outline" to="/vendedor/horario">Limitar horarios de atención</Link>
           <Link className="btn-outline" to="/vendedor/servicios">Entregas y recogidas</Link>
+          {/* ── US-18 ── */}
+          <Link className="btn-outline" to="/vendedor/vacaciones">Marcar vacaciones</Link>
           <Link className="btn-primary" to="/vendedor/productos/nuevo">Nuevo producto</Link>
         </div>
       </div>
