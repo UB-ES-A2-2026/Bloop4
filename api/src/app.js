@@ -24,6 +24,8 @@ import { paymentsRouter, paymentsWebhook } from './routes/payments.js';
 import { sellerClosedDaysRouter } from './routes/sellerClosedDays.js';
 // ── US-14 ──
 import { adminRidersRouter, riderAcceptanceRouter } from './routes/riderAcceptance.js';
+// ── US-19 ──
+import { notifySellersInApp, sellerBookingsRouter } from './routes/sellerBookings.js';
 // ── US-15 ──
 import { riderScheduleRouter } from './routes/riderSchedule.js';
 // ── US-09 ──
@@ -207,6 +209,13 @@ function mountSprint2(app, ctx) {
     const { acceptanceRepository, riderRepository } = ctx;
     if (riderRepository) app.use('/api/rider', riderAcceptanceRouter({ acceptanceRepository }));
     app.use('/api/admin', adminRidersRouter({ acceptanceRepository }));
+  }
+  // ── US-19 ──
+  if (ctx.sellerBookingRepository) {
+    const { sellerBookingRepository, notificationRepository, hooks, logger } = ctx;
+    // Quan una reserva es confirma (US-08), cada venedor en rep l'avís a la campaneta.
+    if (notificationRepository) hooks.on('bookingConfirmed', notifySellersInApp({ sellerBookingRepository, notificationRepository, logger }));
+    app.use('/api/seller', sellerBookingsRouter({ sellerBookingRepository, notificationRepository, logger }));
   }
   // ── US-15 ──
   if (ctx.riderScheduleRepository && ctx.riderRepository) {

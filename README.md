@@ -380,6 +380,19 @@ Respostes JSON en camelCase; les llistes van dins de `data`.
 | `POST /api/rider/services/:id/accept` | Assigna el servei al rider de la sessió i el retorna amb `address`, `customer` i `bookingNumber`. `409 CONFLICT` si un altre rider l'ha acceptat abans (`reason: TAKEN`); si ja era seu, el retorna igual. `409` amb `reason` `VEHICLE_TOO_SMALL` o `SCHEDULE_CONFLICT` si el vehicle no hi arriba o té un altre servei a la mateixa hora |
 | `POST /api/admin/riders` | Rol `admin`. Cos `{ email, vehicleType }` (`cargo_bike`, `car`, `van`, `truck`): dona el rol `rider` a un compte actiu i en desa el vehicle (`201`). `404` si el correu no existeix, `409` si ja és rider |
 
+<!-- US-19 -->
+
+#### Avís de reserves al venedor (US-19)
+
+| Endpoint | Descripció |
+|---|---|
+| `GET /api/seller/bookings` | Rol `seller`. Reserves confirmades o finalitzades amb material del venedor (només les seves línies) i la seva resposta (`response`: `null`, `{ decision: 'accepted' }` o `{ decision: 'rejected', reason }`) |
+| `GET /api/seller/bookings/:id` | Rol `seller`. Una d'aquestes reserves; `404` si no té material seu |
+| `POST /api/seller/bookings/:id/accept` | Rol `seller`. El venedor accepta la reserva (ja té el material preparat). `409` si ja hi havia respost (`ALREADY_RESPONDED`) o la reserva ja no està confirmada (`NOT_CONFIRMED`) |
+| `POST /api/seller/bookings/:id/reject` | Rol `seller`. Cos `{ reason }` (5–1000 caràcters): el venedor cancel·la la seva part i el client rep un avís amb el motiu |
+
+Quan una reserva es confirma (fet `bookingConfirmed`), cada venedor amb compte rep un avís a la campaneta (`kind: new_booking`) amb el seu material i l'enllaç `/vendedor/reservas/:id`.
+
 <!-- US-15 -->
 
 #### Llista de serveis del rider (US-15)
@@ -600,6 +613,14 @@ erDiagram
 | Taula | Camps | Regles |
 |---|---|---|
 | `deliveries` (012) | `EXCLUDE` | `EXCLUDE USING gist (rider_id WITH =, time_window WITH &&)` impedeix que un rider tingui dos serveis actius que se solapin. Índex dels serveis pendents per data. |
+
+<!-- US-19 -->
+
+#### Avís de reserves al venedor (US-19)
+
+| Taula | Camps | Regles |
+|---|---|---|
+| `seller_booking_responses` | `event_id`, `seller_id`, `decision`, `reason`, `responded_by`, `responded_at` | Resposta del venedor a una reserva nova: `accepted` o `rejected` (amb motiu obligatori). Una per venedor i reserva. |
 
 <!-- US-15 -->
 
