@@ -2,7 +2,9 @@ import { after, before, beforeEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { createApp } from '../src/app.js';
 import { hashToken } from '../src/auth/tokens.js';
+import { conflictError } from '../src/errors.js';
 
+const LAST_PHOTO = 'e0000000-0000-4000-8000-000000000009';
 const OWN = 'd1000000-0000-4000-8000-000000000001';
 const OTHER = 'd1000000-0000-4000-8000-000000000002';
 const CAT = 'c0000000-0000-4000-8000-000000000006';
@@ -32,7 +34,10 @@ const sellerRepository = {
   async updateProduct(sellerId, id, fields) { state.updated = fields; return product(fields); },
   async publishProduct() { state.published = true; return product({ status: 'published' }); },
   async addImage(id, image, max) { if (state.imageCount >= max) return null; state.imageCount++; return { id: 'new', ...image }; },
-  async deleteImage(id, imageId) { return imageId === 'e0000000-0000-4000-8000-000000000001' ? '/uploads/products/x/y.jpg' : null; },
+  async deleteImage(id, imageId) {
+    if (imageId === LAST_PHOTO) throw conflictError('Un producto publicado necesita al menos una foto: añade otra antes de borrar esta', { reason: 'LAST_PHOTO' });
+    return imageId === 'e0000000-0000-4000-8000-000000000001' ? '/uploads/products/x/y.jpg' : null;
+  },
 };
 const imageStore = {
   async save(productId, buffer, ext) { state.saved.push(ext); return `/uploads/products/${productId}/foto.${ext}`; },
@@ -116,6 +121,26 @@ describe('crear i editar', () => {
     await call('PATCH', `/products/${OWN}`, { body: { dailyPrice: '12.50', insurance: '' } });
     assert.deepEqual(state.updated, { dailyPrice: '12.50', insurance: null });
   });
+
+  it('un esborrany es pot desar sense fotos', async () => {
+    state.product = product({ status: 'draft', images: [] });
+    assert.equal((await call('PATCH', `/products/${OWN}`, { body: { name: 'Sense fotos' } })).status, 200);
+    assert.deepEqual(state.updated, { name: 'Sense fotos' });
+  });
+
+  it('un producte publicat sense cap foto no es pot desar → 409 PHOTO_REQUIRED', async () => {
+    state.product = product({ status: 'published', images: [] });
+    const { status, body } = await call('PATCH', `/products/${OWN}`, { body: { name: 'Canvi' } });
+    assert.equal(status, 409);
+    assert.equal(body.error.details.reason, 'PHOTO_REQUIRED');
+    assert.match(body.error.message, /al menos una foto/);
+    assert.equal(state.updated, null);
+  });
+
+  it('un producte publicat amb foto es desa', async () => {
+    state.product = product({ status: 'published' });
+    assert.equal((await call('PATCH', `/products/${OWN}`, { body: { name: 'Canvi' } })).status, 200);
+  });
 });
 
 describe('publicar', () => {
@@ -163,6 +188,13 @@ describe('fotos', () => {
     const { status } = await call('POST', `/products/${OWN}/images`, { form: photo(JPEG) });
     assert.equal(status, 409);
     assert.equal(state.removed.length, 1);
+  });
+
+  it('l\'última foto d\'un producte publicat no es pot esborrar → 409 LAST_PHOTO i el fitxer es queda', async () => {
+    const { status, body } = await call('DELETE', `/products/${OWN}/images/${LAST_PHOTO}`);
+    assert.equal(status, 409);
+    assert.equal(body.error.details.reason, 'LAST_PHOTO');
+    assert.deepEqual(state.removed, []);
   });
 
   it('esborrar una foto esborra també el fitxer; una d\'inexistent → 404', async () => {

@@ -144,6 +144,11 @@ export function sellerRouter({ sellerRepository, imageStore }) {
     const id = await ownProductId(req);
     const fields = parseFields(req.body, { creating: false });
     await checkCategory(fields);
+    // Un esborrany es pot desar sense fotos; un producte publicat, no (surt al catàleg amb la seva foto).
+    const current = await sellerRepository.getProduct(id);
+    if (current.status === 'published' && current.images.length === 0) {
+      throw conflictError('Añade al menos una foto para guardar los cambios de un producto publicado', { reason: 'PHOTO_REQUIRED' });
+    }
     res.json({ data: await sellerRepository.updateProduct(sellerId(req), id, fields) });
   });
 
